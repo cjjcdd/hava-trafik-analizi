@@ -1,0 +1,2 @@
+raw_rows,clean_rows,icao24,trips,trips_ist,t0,t1,pct_ground,instants,median_gap_s,live_rows
+407104,372169,1206,3613,3215,2022-06-27 00:00:10+00:00,2022-06-27 23:59:50+00:00,0.38,362676,10,0

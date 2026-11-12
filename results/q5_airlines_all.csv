@@ -1,0 +1,137 @@
+pre,name,flights,aircraft
+THY,Turkish Airlines,1369,333
+PGT,Pegasus Airlines,440,85
+SXS,SunExpress,89,36
+CAI,Corendon Airlines,59,28
+QTR,Qatar Airways,32,27
+SIA,Singapore Airlines,26,16
+VKG,Mytravel Airways,23,8
+WZZ,Wizz Air,20,13
+FHY,Free Bird Airlines,16,8
+RYR,Ryanair,16,11
+FDB,Fly Dubai,15,11
+ELY,El Al Israel Airlines,14,11
+UAE,Emirates,14,12
+LOT,LOT Polish Airlines,14,9
+ROT,Tarom,14,7
+RYS,Royal Sky,13,6
+MNB,MNG Airlines,13,4
+TVS,Travel Service,13,8
+ETD,Etihad Airways,12,10
+KZR,Air Astana,11,6
+MLD,Air Moldova,11,3
+KAC,Kuwait Airways,10,6
+UZB,Uzbekistan Airways,10,5
+RJA,Royal Jordanian,9,6
+SDM,Rossiya-Russian Airlines,9,4
+EXS,Jet2.com,8,7
+RWZ,Red Wings,8,2
+MEA,Middle East Airlines,8,4
+AEE,Aegean Airlines,8,4
+AHY,Azerbaijan Airlines,8,3
+JZR,Jazeera Airways,8,5
+DLH,Lufthansa,7,5
+MSR,Egyptair,7,4
+DAH,Air Algerie,6,3
+AUA,Austrian Airlines,6,6
+IAW,Iraqi Airways,6,2
+BLX,TUIfly Nordic,6,3
+TAR,Tunisair,6,3
+AFL,Aeroflot Russian Airlines,6,3
+ENT,DAT Enterprise Limited,6,2
+SVA,Saudi Arabian Airlines,6,3
+UPS,United Parcel Service,6,5
+IRM,Mahan Air,6,3
+BAW,British Airways,5,4
+FIA,Four Island Air,5,2
+ASL,Spurling Aviation,5,4
+KAL,Korean Air,5,4
+ACA,Air Canada,4,4
+MAS,Malaysia Airlines,4,3
+ABY,Air Arabia,4,2
+JAV,Jordan Aviation,4,1
+SDR,City Airline,4,3
+KLM,KLM Royal Dutch Airlines,4,3
+LBT,Nouvel Air Tunisie,4,2
+BLA,All Charter Limited,4,3
+FBA,Fab Air,4,2
+FIN,Finnair,4,2
+BUR,Air Bucharest,4,1
+GJT,Gestion Aerea Ajecutiva,4,2
+ANA,All Nippon Airways,4,3
+SAS,Scandinavian Airlines System,4,2
+IRC,Iran Aseman Airlines,4,1
+TVL,Travel Service,4,1
+ABN,Air Fret Senegal,4,1
+AFR,Air France,3,2
+JAF,Jetairfly,3,2
+TOM,Thomsonfly,3,2
+GFA,Gulf Air,3,2
+IRB,Iranair Tours,3,2
+VTI,Air Vistara,3,2
+CLX,Cargolux,3,3
+NIA,Nile Air,2,1
+AAW,Afriqiyah Airways,2,1
+AXE,Air Explore,2,1
+AZG,Sakaviaservice,2,1
+BNL,Blue Nile Ethiopia Trading,2,1
+BRQ,El-Buraq Air Transport,2,1
+BRU,Belavia Belarusian Airlines,2,1
+CAT,Civil Air Transport,2,1
+CPA,Cathay Pacific,2,2
+DHX,DHL International,2,1
+ETH,Ethiopian Airlines,2,1
+GMS,Aeroservicios Gama,2,1
+HYM,Himalayan Airlines,2,1
+IGO,IndiGo Airlines,2,1
+ISR,Israir,2,1
+JAL,Japan Airlines,2,2
+MAC,Malta Air Charter,2,1
+NVD,Nordic Solutions,2,1
+OMA,Oman Air,2,1
+OMS,Omskavia Airline,2,1
+RAM,Royal Air Maroc,2,1
+RRR,Royal Air Force,2,2
+SWR,Swiss International Air Lines,2,2
+TAY,TNT Airways,2,1
+TGW,Tiger Airways,2,1
+TRK,Turkuaz Airlines,2,1
+TVF,Transavia France,2,1
+UAL,United Airlines,2,2
+UBD,United Airways,2,1
+UTA,UTair Aviation,2,1
+VSV,Scat Air,2,1
+KLH,KLM Helicopter,1,1
+JLN,Eurojet Limited,1,1
+GEC,Lufthansa Cargo,1,1
+SOW,Sowind Air,1,1
+FDX,Federal Express,1,1
+WIF,Widerøe,1,1
+EZY,easyJet,1,1
+EJO,Execujet Middle East,1,1
+BGF,Aviodetachment-28,1,1
+TFL,Arkefly,1,1
+VJT,Vistajet,1,1
+TGZ,Georgian Airways,1,1
+EDW,Edelweiss Air,1,1
+DHK,DHL Air,1,1
+TRA,Transavia Holland,1,1
+BBC,Biman Bangladesh Airlines,1,1
+TUL,Tulpar Air,1,1
+VNA,Empresa Aviacion Interamericana,1,1
+CXI,Shanxi Airlines,1,1
+CPI,CAI,1,1
+CHG,AC Challenge Aero,1,1
+UAG,Afra Airlines,1,1
+AFG,Ariana Afghan Airlines,1,1
+QAJ,Quick Air Jet Charter,1,1
+QGA,Windrose Air,1,1
+QAF,Qatar Amiri Flight,1,1
+AJT,Amerijet International,1,1
+AAL,American Airlines,1,1
+MNE,Aerolineas Amanecer,1,1
+CAL,China Airlines,1,1
+LZB,Bulgaria Air,1,1
+LNX,London Executive Aviation,1,1
+LGL,Luxair,1,1
+KZU,Kuzu Airlines Cargo,1,1

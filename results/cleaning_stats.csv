@@ -1,0 +1,9 @@
+step,rule,rows_before,rows_removed,rows_after
+1,NULL lat/lon removed,407104,0,407104
+2,"duplicates on (ICAO24, Et) removed",407104,0,407104
+3,stale position (Et - LastPosUpdate > 60 s),407104,34924,372180
+4,velocity > 350 m/s,372180,5,372175
+5,GeoAltitude < -300 m or > 15000 m,372175,6,372169
+6,ICAO24 without any position,372169,0,372169
+7,INFO: rows with NULL Squawk (kept),195149,0,195149
+8,"INFO: rows OnGround=true (kept, excluded from airborne trajectories)",1413,0,1413
