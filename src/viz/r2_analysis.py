@@ -26,7 +26,7 @@ def heat():
         d.plot(ax=ax, column="flights", cmap="inferno_r", norm=LogNorm(1, d.flights.max()), alpha=0.75, legend=True,
                legend_kwds={"label": "Hücreden geçen farklı uçuş (log)", "shrink": 0.75})
         frame(ax); basemap(ax); mark_airports(ax)
-        ax.set_title(f"{SRC_TR[src]}\n{tr(len(d))} dolu hücre, en yoğun {tr(d.flights.max())} uçuş", fontsize=8)
+        ax.set_title(SRC_TR[src], fontsize=8)
     save(fig, "r2_heat_spatial.png")
     csv(s.groupby("source").flights.agg(["size", "max", "median"]).reset_index().assign(
         observed_days=lambda x: x.source.map(days)), "heat_spatial_summary.csv")
@@ -62,7 +62,7 @@ def heat():
     ax.set_yticklabels([f"{d:%d.%m} {DAYS_TR[d.weekday()]}" for d in dates], fontsize=7)
     ax.set_xticks(range(24)); ax.set_xticklabels(range(24), fontsize=7)
     ax.set_title("Zamansal yoğunluk: kutuda saat başına farklı uçuş (Kasım 2026, yerel saat)\n"
-                 "taralı: gözlem yok  ·  nokta: kapsama < %80 (kullanılmadı)", fontsize=8)
+                 "taralı: gözlem yok  ·  nokta: kapsama < %80", fontsize=8)
     fig.colorbar(im, cax=fig.add_subplot(gs[0, 1]), label="Uçuş / saat")
     b = fig.add_subplot(gs[1, 0])
     b.bar(range(24), prof.values, color=BLUE, label="Kasım 2026: gözlenen günlerin ortalaması")
