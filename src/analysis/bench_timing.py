@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """All run-time measurements of Report 2 in one re-runnable place (`make timing`).
 
-  A) self-join funnel of Q6 on the Report 1 tables (public.FlightsIst), with and without GiST indexes
+  A) self-join funnel of Q6, with and without GiST indexes: 27 June 2022 flights of the metric pipeline
+     (r2.flights; --selfjoin-source r1 repeats it on the Report 1 table public.FlightsIst)
   B) geography (tgeogpoint) vs projected geometry (tgeompoint, EPSG:32635): run time and accuracy
 
 Row counts and distances are deterministic. Run times are NOT: they depend on what else the machine is doing.
@@ -57,9 +58,15 @@ def st_pairs(pair, air, select, where_routes=True):
         SELECT {select} FROM s JOIN TrajIst a ON a.FlightId = s.fa JOIN TrajIst b ON b.FlightId = s.fb"""
 
 
-def selfjoin(cur, runs, full_naive, skip_slow=False):
-    cur.execute("""CREATE TEMP TABLE TrajIst AS
-        SELECT FlightId, ICAO24, CallSign, T0, T1, Flight, trajectory(Flight) AS traj FROM public.FlightsIst""")
+SOURCES = {
+    "r2": """SELECT flightid AS FlightId, icao24 AS ICAO24, callsign AS CallSign, t0 AS T0, t1 AS T1, trip AS Flight, traj
+             FROM r2.flights WHERE source = 'weekly' AND in_box""",
+    "r1": "SELECT FlightId, ICAO24, CallSign, T0, T1, Flight, trajectory(Flight) AS traj FROM public.FlightsIst",
+}
+
+
+def selfjoin(cur, runs, full_naive, skip_slow=False, source="r2"):
+    cur.execute("CREATE TEMP TABLE TrajIst AS " + SOURCES[source])
     cur.execute("CREATE INDEX ON TrajIst USING gist(traj)")
     cur.execute("CREATE INDEX ON TrajIst USING gist(Flight)")
     cur.execute("ALTER TABLE TrajIst ADD PRIMARY KEY (FlightId)")   # needed to join candidate id pairs back
@@ -86,7 +93,7 @@ def selfjoin(cur, runs, full_naive, skip_slow=False):
                 cur.execute(f"SET {k} = {index}")
             if step == 0 and index == "on":
                 continue
-            # without an index every space-time box is rebuilt from the full trajectory for all 5 million pairs
+            # without an index every space-time box is rebuilt from the full trajectory for millions of pairs
             # (minutes per run): measured once, for the first step only
             slow = path == "uzay-zaman" and index == "off"
             if slow and (step != 1 or skip_slow):
@@ -239,11 +246,12 @@ def main():
     ap.add_argument("--full-naive", action="store_true")
     ap.add_argument("--skip-slow", action="store_true", help="skip the unindexed space-time step (minutes)")
     ap.add_argument("--only", choices=["selfjoin", "multibox", "geog"], help="run one part only")
+    ap.add_argument("--selfjoin-source", choices=["r2", "r1"], default="r2", help="flight table of part A")
     args = ap.parse_args()
     print("load:", os.getloadavg(), "cores:", NCORES)
     with connect() as conn, conn.cursor() as cur:
         if args.only in (None, "selfjoin"):
-            selfjoin(cur, args.runs, args.full_naive, args.skip_slow)
+            selfjoin(cur, args.runs, args.full_naive, args.skip_slow, args.selfjoin_source)
         if args.only in (None, "multibox"):
             multibox(cur, args.runs)
         if args.only in (None, "geog"):

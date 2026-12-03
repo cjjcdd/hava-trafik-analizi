@@ -1,6 +1,6 @@
 path,step,label,off,on
-2B,1,"+ rota sınırlayıcı kutusu (&&, GiST)",588.1,1094.8
-2B,2,+ zaman örtüşmesi,568.8,1054.6
-2B,3,+ ST_Intersects (rotalar kesişiyor),993.8,1728.2
-uzay-zaman,1,"uzay-zaman kutusu (Flight && Flight, GiST)",79832.3,3660.5
-uzay-zaman,2,+ ST_Intersects,,4197.4
+2B,1,"+ rota sınırlayıcı kutusu (&&, GiST)",305.0,675.2
+2B,2,+ zaman örtüşmesi,296.3,656.4
+2B,3,+ ST_Intersects (rotalar kesişiyor),550.2,1021.6
+uzay-zaman,1,"uzay-zaman kutusu (Flight && Flight, GiST)",29098.3,1172.6
+uzay-zaman,2,+ ST_Intersects,,1541.2

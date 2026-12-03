@@ -29,11 +29,11 @@ def selfjoin():
     def pairs(path, step):
         return tr(row(path, step).pairs.iloc[0])
 
-    t = [f"### Self-join (1. rapor verisi; {conditions(f)})", "",
+    t = [f"### Self-join (yeni veri hattı, 2022; {conditions(f)})", "",
          "| Adım | Çift | GiST açık | GiST kapalı |", "|---|---|---|---|"]
     for label, path, step in (("Tüm çiftler (yalnız sayım)", "2B", 0), ("+ rota kutusu", "2B", 1),
                               ("+ zaman örtüşmesi", "2B", 2), ("+ ST_Intersects", "2B", 3),
-                              ("Uzay-zaman kutusu (`Flight && Flight`)", "uzay-zaman", 1),
+                              ("Uzay-zaman kutusu (`trip && trip`)", "uzay-zaman", 1),
                               ("+ ST_Intersects", "uzay-zaman", 2)):
         t.append(f"| {label} | {pairs(path, step)} | {cell(path, step, 'on')} | {cell(path, step, 'off')} |")
     exact = row("2B", 9).ms_median.iloc[0]

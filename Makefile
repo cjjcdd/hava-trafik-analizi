@@ -66,7 +66,9 @@ r2-analysis:
 
 # needs the Report 1 tables (public.FlightsIst, public.FlightsClean)
 q6-compare:
+	$(call R2SQL,35_r2_q6)
 	$(call R2SQL,29_q6_compare)
+	$(PY) src/viz/r2_q6.py
 
 validate:
 	$(PY) src/analysis/validate.py

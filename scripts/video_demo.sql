@@ -29,11 +29,11 @@ FROM r2.gaps GROUP BY source ORDER BY source DESC;
 
 \if :s4
 \echo '\n=== 4) Q6: atMin(f1 <-> f2) ile nearestApproachDistance aynı sonucu veriyor ==='
-SELECT 'çift ' || row_number() OVER (ORDER BY a.FlightId) AS cift,
-       round(minValue(atMin(a.Flight <-> b.Flight))::numeric, 2) AS "atMin (m)",
-       round(nearestApproachDistance(a.Flight, b.Flight)::numeric, 2) AS "nearestApproachDistance (m)"
-FROM (VALUES (380, 392), (1681, 1728), (2035, 2089)) v(fa, fb)
-JOIN public.FlightsIst a ON a.FlightId = v.fa JOIN public.FlightsIst b ON b.FlightId = v.fb;
+SELECT e.k AS cift, a.anon_id AS ucus_a, b.anon_id AS ucus_b,
+       round(minValue(atMin(a.trip <-> b.trip))::numeric, 2) AS "atMin (m)",
+       round(nearestApproachDistance(a.trip, b.trip)::numeric, 2) AS "nearestApproachDistance (m)"
+FROM r2.q6_examples e JOIN r2.flights a ON a.flightid = e.fa JOIN r2.flights b ON b.flightid = e.fb
+ORDER BY e.k;
 \endif
 
 \if :s5

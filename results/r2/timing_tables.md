@@ -1,16 +1,16 @@
-### Self-join (1. rapor verisi; tekrar: 1, 5; yük ortalaması 1,3–2,6, 16 çekirdek;)
+### Self-join (yeni veri hattı, 2022; tekrar: 1, 5; yük ortalaması 0,9–1,7, 16 çekirdek;)
 
 | Adım | Çift | GiST açık | GiST kapalı |
 |---|---|---|---|
-| Tüm çiftler (yalnız sayım) | 5.166.505 | — | 343 ms |
-| + rota kutusu | 3.107.408 | 1,1 s | 588 ms |
-| + zaman örtüşmesi | 96.328 | 1,1 s | 569 ms |
-| + ST_Intersects | 49.708 | 1,7 s | 994 ms |
-| Uzay-zaman kutusu (`Flight && Flight`) | 97.135 | 3,7 s | 79,8 s |
-| + ST_Intersects | 50.072 | 4,2 s | — |
+| Tüm çiftler (yalnız sayım) | 3.960.705 | — | 210 ms |
+| + rota kutusu | 2.417.777 | 675 ms | 305 ms |
+| + zaman örtüşmesi | 64.376 | 656 ms | 296 ms |
+| + ST_Intersects | 37.825 | 1,0 s | 550 ms |
+| Uzay-zaman kutusu (`trip && trip`) | 64.382 | 1,2 s | 29,1 s |
+| + ST_Intersects | 37.829 | 1,5 s | — |
 
-En yakın yaklaşma: süzgeçli tek sorgu **3,5 s**; süzgeçsiz **83,5 s** (tam koşu) → yaklaşık **24 kat**.
-Uzay-zaman kutusu adımında indeksle yaklaşık 22 kat hızlı.
+En yakın yaklaşma: süzgeçli tek sorgu **2,8 s**; süzgeçsiz **33,8 s** (tam koşu) → yaklaşık **12 kat**.
+Uzay-zaman kutusu adımında indeksle yaklaşık 25 kat hızlı.
 
 ### Yörünge başına çok kutu (güvenlik self-join'i; tekrar: 5; yük ortalaması 2,0–2,3, 16 çekirdek;)
 

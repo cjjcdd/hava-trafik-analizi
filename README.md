@@ -66,7 +66,7 @@ Figures, validation and the QGIS themes compare the `weekly` and the `live` sour
 | `make dashboard` | `web/out/hava_trafik_pano.html` (single file, opens in a browser). |
 | `make animation` | One day of traffic as MP4. |
 | `make diagrams` | TikZ design diagrams. |
-| `make q6-compare` | `atMin(a <-> b)` versus `nearestApproachDistance` (needs the first-version tables). |
+| `make q6-compare` | Q6 on the metric pipeline: crossing pairs, three example pairs, `atMin(a <-> b)` versus `nearestApproachDistance`, figure (needs the first-version tables to find the earlier example pairs). |
 
 `make qgis` creates the database role `hava_qgis` (read-only) and adds one entry to `~/.pg_service.conf` and `~/.pgpass`.
 
