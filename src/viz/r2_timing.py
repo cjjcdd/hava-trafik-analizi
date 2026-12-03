@@ -28,7 +28,7 @@ def funnel():
     for yi, v in zip(y, pairs):
         ax.text(v * 1.1, yi, f"{tr(v)}  (%{tr(100 * v / pairs[0], 2)})", va="center", fontsize=8)
     ax.set_xlim(1e4, pairs[0] * 25); ax.set_xlabel("Kalan uçuş çifti (log)")
-    ax.set_title(f"Q6 self-join hunisi: {tr(pairs[0])} çiftten {tr(pairs[-1])} çifte (×{tr(pairs[0] / pairs[-1], 0)} azalma)", fontsize=9)
+    ax.set_title(f"Q6 self-join hunisi: {tr(pairs[0])} çiftten {tr(pairs[-1])} çifte", fontsize=9)
     ax = axs[1]
     names = ["süzgeçsiz\n(" + ("örneklemden tahmin" if naive.estimated else "tam koşu") + ")",
              "süzgeç + en yakın yaklaşma\n(tek sorgu)"]
@@ -37,7 +37,7 @@ def funnel():
     for i, v in enumerate(vals):
         ax.text(i, v * 1.1, ms(v), ha="center", fontsize=8)
     ax.set_ylim(top=max(vals) * 3); ax.set_ylabel("Sorgu süresi (ms, log)")
-    ax.set_title(f"Süzgeçle yaklaşık ×{tr(vals[0] / vals[1], 0)} hızlanma", fontsize=9)
+    ax.set_title("Sorgu süresi", fontsize=9)
     fig.tight_layout(); note(fig, d); save(fig, "r2_selfjoin_funnel.png")
     # index effect per stage
     e = d[(d.step.isin([1, 2, 3])) & d.gist.isin(["on", "off"])]

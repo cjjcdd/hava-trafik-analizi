@@ -202,7 +202,7 @@ def safety_example(event_id=None):
         ax.set_xlim(t0, t1); ax.tick_params(labelsize=7)
     for ax in axes[:2]:
         ax.set_xticklabels([])
-    axes[0].set_title("Sarı: tDwithin(5 NM) doğru  ·  kırmızı: yatay VE düşey eşik birlikte sağlanıyor", fontsize=8)
+    axes[0].set_title("Sarı: yatay eşik (5 NM)  ·  Kırmızı: yatay ve düşey eşik", fontsize=8)
     save(fig, "r2_safety_example.png")
     csv(pd.DataFrame([dict(id=event_id, ida=e.ida, idb=e.idb, h_min_m=e.h_min_m, dz_m=e.dz_m, duration_s=e.duration_s,
                            t_min_local=pd.Timestamp(e.t_min).tz_convert(TZ))]), "safety_example.csv")

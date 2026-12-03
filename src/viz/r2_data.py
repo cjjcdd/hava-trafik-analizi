@@ -89,7 +89,7 @@ def cleaning():
         d = rm[rm.reason == reason]
         d.plot(ax=ax, markersize=0.5, color=color, alpha=0.35)
         frame(ax); basemap(ax); mark_airports(ax)
-        ax.set_title(f"{ttl}\n{tr(n[reason])} satır silindi; bunlar {tr(u[reason])} farklı konuma ait", fontsize=8)
+        ax.set_title(f"{ttl}\n{tr(n[reason])} satır, {tr(u[reason])} farklı konum", fontsize=8)
     rare = rm[rm.reason.isin([4, 5, 7])]
     if len(rare):
         rare.plot(ax=axs[0], markersize=18, color="k", marker="x", zorder=7)
@@ -115,7 +115,7 @@ def gaps():
     for ax, d, lw, alpha, ttl in (
             (axs[0], g, 0.25, 0.35, f"10 dk'yı aşan tüm boşluklar ({tr(s.gaps)})"),
             (axs[1], g[g.same_callsign], 1.3, 0.9,
-             f"Aynı çağrı işaretiyle geri dönenler ({tr(s.same_callsign)})\nyalnızca boşluk kuralının böldüğü")):
+             f"Aynı çağrı işaretiyle geri dönenler ({tr(s.same_callsign)})")):
         d.sort_values("gap_min", ascending=False).plot(ax=ax, column="gap_min", cmap="viridis", norm=norm,
                                                        linewidth=lw, alpha=alpha, linestyle="--" if lw > 1 else "-")
         gpd.GeoSeries([box()], crs=CRS).boundary.plot(ax=ax, color="k", lw=0.8)
