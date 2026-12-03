@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[katman] (k1) at (0,0) {Veri kaynakları\\[2pt]\footnotesize OpenSky haftalık örnek (arşiv), canlı REST, referans veriler};
+  \node[katman] (k2) at (3.2,0) {Yükleme ve temizlik\\[2pt]\footnotesize EPSG:32635, kural numarası, 10 km tampon};
+  \node[katman] (k3) at (6.4,0) {Veri tabanı\\[2pt]\footnotesize PostgreSQL + PostGIS + MobilityDB\\\texttt{r2.flights}};
+  \node[katman,minimum height=1.05cm] (k4a) at (9.6,1.35) {Analiz: ST-SQL};
+  \node[katman,minimum height=1.05cm] (k4b) at (9.6,0) {Doğrulama: Python};
+  \node[katman,minimum height=1.05cm] (k4c) at (9.6,-1.35) {Doğrulama: \texttt{traffic}};
+  \node[katman] (k5) at (12.8,0) {Sunum\\[2pt]\footnotesize QGIS projesi, HTML pano, statik şekiller, animasyon};
+  \draw[akis] (k1) -- (k2);
+  \draw[akis] (k2) -- (k3);
+  \draw[akis] (k3.east) |- (k4a.west);
+  \draw[akis] (k3.east) -- (k4b.west);
+  \draw[akis] (k3.east) |- (k4c.west);
+  \draw[akis] (k4a.east) -| (k5.north);
+  \draw[akis] (k4b.east) -- (k5.west);
+  \draw[akis] (k4c.east) -| (k5.south);
+\end{tikzpicture}

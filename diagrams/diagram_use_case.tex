@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[thick,rounded corners=4pt] (2.2,-5.0) rectangle (10.6,3.3);
+  \node[font=\small,anchor=north] at (6.4,3.25) {Hava Trafik Analiz Sistemi};
+  \node[kullanim] (u1) at (6.4,2.2) {Veriyi topla ve yükle};
+  \node[kullanim] (u2) at (6.4,1.15) {Veriyi temizle, yörünge oluştur};
+  \node[kullanim] (u3) at (6.4,0.1) {ST-SQL analizlerini çalıştır};
+  \node[kullanim] (u4) at (6.4,-0.95) {Sonuçları Python ile doğrula};
+  \node[kullanim] (u5) at (6.4,-2.0) {Statik şekil ve animasyon üret};
+  \node[kullanim] (u6) at (6.4,-3.05) {Katmanları aç/kapat, öznitelik sorgula};
+  \node[kullanim] (u7) at (6.4,-4.1) {Zaman kaydırıcısıyla incele};
+  \aktor{(0.6,0.3)}{analist}{Analist}
+  \aktor{(0.6,-3.4)}{inceleyen}{Danışman /\\inceleyen}
+  \aktor{(12.4,1.9)}{toplayici}{Canlı\\toplayıcı}
+  \aktor{(12.4,-0.6)}{opensky}{OpenSky\\REST API}
+  \foreach \u in {u2,u3,u4,u5}{\draw (analist-c) -- (\u.west);}
+  \draw (inceleyen-c) -- (u6.west);
+  \draw (inceleyen-c) -- (u7.west);
+  \draw (toplayici-c) -- (u1.east);
+  \draw (opensky-c) -- (u1.east);
+\end{tikzpicture}

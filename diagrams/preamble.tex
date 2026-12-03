@@ -1,0 +1,31 @@
+% Same TikZ styles as the report preamble (main.tex), so every diagram_*.tex can be \input there unchanged.
+% Preview build only: Turkish babel is not installed locally; the report loads it itself.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.multipart,fit,calc,backgrounds}
+\definecolor{acikgri}{RGB}{245,245,245}
+\tikzset{
+  surec/.style={draw,rounded corners=4pt,minimum width=2.9cm,minimum height=1.15cm,align=center,font=\small,fill=acikgri},
+  varlik/.style={draw,minimum width=2.6cm,minimum height=1cm,align=center,font=\small,fill=white,line width=0.8pt},
+  depo/.style={draw,minimum width=3.2cm,minimum height=0.7cm,align=left,font=\small,fill=white},
+  akis/.style={-{Stealth[length=2.2mm]},thick},
+  etiket/.style={font=\footnotesize,align=center,fill=white,inner sep=1.5pt},
+  katman/.style={draw,rounded corners=3pt,minimum height=1.5cm,align=center,font=\small,fill=acikgri,text width=2.45cm},
+  sinif/.style={draw,rectangle split,rectangle split parts=2,font=\small,align=left,fill=white,text width=3.6cm},
+  aktivite/.style={draw,rounded corners=8pt,minimum height=0.85cm,align=center,font=\small,fill=acikgri,text width=4.6cm},
+  karar/.style={draw,diamond,aspect=2.4,align=center,font=\footnotesize,fill=white,inner sep=1pt},
+  kullanim/.style={draw,ellipse,minimum width=4.6cm,minimum height=0.9cm,align=center,font=\small,fill=acikgri,inner sep=1pt}
+}
+\newcommand{\aktor}[3]{% #1: konum, #2: ad, #3: etiket
+  \begin{scope}[shift={#1}]
+    \draw[thick] (0,0.55) circle (0.18);
+    \draw[thick] (0,0.37) -- (0,-0.15);
+    \draw[thick] (-0.3,0.2) -- (0.3,0.2);
+    \draw[thick] (0,-0.15) -- (-0.25,-0.55);
+    \draw[thick] (0,-0.15) -- (0.25,-0.55);
+    \node[font=\small,align=center] (#2) at (0,-0.85) {#3};
+    \coordinate (#2-c) at (0,0.1);
+  \end{scope}
+}

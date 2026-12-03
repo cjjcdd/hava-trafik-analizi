@@ -1,0 +1,17 @@
+source,step,rule,rows_before,rows_removed,rows_after,pct_of_raw
+live,1,Boş enlem veya boylam,411837.0,0,411837.0,0.0
+live,2,"Yinelenen (ICAO24, durum zamanı)",411837.0,0,411837.0,0.0
+live,3,Eski konum (durum - konum zamanı > 60 s),411837.0,78345,333492.0,19.02
+live,4,Yer hızı > 350 m/s,333492.0,37,333455.0,0.01
+live,5,"Jeodezik irtifa [-300, 15000] m dışında",333455.0,13,333442.0,0.0
+live,6,Yinelenen konum bildirimi (aynı konum zamanı),333442.0,20458,312984.0,4.97
+live,7,"Konum sıçraması (iki komşuya > 400 m/s, > 1 km)",312984.0,9,312975.0,0.0
+live,8,Çalışma alanı + 10 km tampon dışında,312975.0,0,312975.0,0.0
+weekly,1,Boş enlem veya boylam,407104.0,0,407104.0,0.0
+weekly,2,"Yinelenen (ICAO24, durum zamanı)",407104.0,0,407104.0,0.0
+weekly,3,Eski konum (durum - konum zamanı > 60 s),407104.0,34924,372180.0,8.58
+weekly,4,Yer hızı > 350 m/s,372180.0,5,372175.0,0.0
+weekly,5,"Jeodezik irtifa [-300, 15000] m dışında",372175.0,6,372169.0,0.0
+weekly,6,Yinelenen konum bildirimi (aynı konum zamanı),372169.0,14507,357662.0,3.56
+weekly,7,"Konum sıçraması (iki komşuya > 400 m/s, > 1 km)",357662.0,0,357662.0,0.0
+weekly,8,Çalışma alanı + 10 km tampon dışında,357662.0,89611,268051.0,22.01

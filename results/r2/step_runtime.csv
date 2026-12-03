@@ -1,0 +1,13 @@
+step,method,median_s,runs
+23_r2_events,"whole script, rolled-back transaction",7.08,3
+24_r2_heat,"whole script, rolled-back transaction",3.86,3
+25_r2_safety,"whole script, rolled-back transaction",10.02,3
+26_r2_noise,"whole script, rolled-back transaction",8.49,3
+27_r2_cluster,"whole script, rolled-back transaction",2.29,3
+28_r2_anomaly,"whole script, rolled-back transaction",0.04,3
+31_r2_publications,"whole script, rolled-back transaction",3.33,3
+cleaning rules 3-5 (listing),EXPLAIN ANALYZE,0.58,3
+"gap segmentation, position sequence",EXPLAIN ANALYZE,0.24,3
+Q1 raw positions 2022,EXPLAIN ANALYZE,0.032,3
+Q2 trip measures 2022,EXPLAIN ANALYZE,0.052,3
+Q5 airline counts 2022,EXPLAIN ANALYZE,0.0077,3

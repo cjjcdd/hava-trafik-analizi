@@ -12,3 +12,13 @@ results/q2_trajectories.csv
 results/q6_selected_pairs.csv
 results/numbers.json
 figures/fig_q6_pairs.png
+
+# Report 2: generated artefacts, outputs with per-flight identifiers, GADM geometry, local user data
+.venv-traffic/
+web/out/
+qgis/*.qgz
+diagrams/build/
+figures/r2/*.mp4
+results/r2/safety_closest_airspace.csv
+results/r2/safety_example.csv
+results/r2/traffic_events_*.csv

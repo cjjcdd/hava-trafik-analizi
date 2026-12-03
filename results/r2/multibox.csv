@@ -1,0 +1,4 @@
+task,boxes_per_trip,candidates,true_pairs,false_share,ms_median,ms_min,ms_max,total_ms_median,runs,load1,cores,provisional,measured_at
+güvenlik: 5 NM yaklaşan,1,72408,5412,0.9252568776930726,93.3,90.0,93.7,3719.1,5,2.05,16,0,2026-12-03T22:09:53
+güvenlik: 5 NM yaklaşan,4,30340,5412,0.8216216216216217,814.2,785.8,820.7,2676.1,5,2.03,16,0,2026-12-03T22:10:17
+güvenlik: 5 NM yaklaşan,16,13782,5412,0.607313887679582,7248.7,7190.1,7425.4,8080.2,5,2.29,16,0,2026-12-03T22:12:06

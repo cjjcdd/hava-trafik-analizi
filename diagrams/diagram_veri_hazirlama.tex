@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={}]
+  \node[surec,text width=3.0cm] (a) at (0,0) {2.1\\İzdüşüm\\(EPSG:32635)};
+  \node[surec,text width=3.0cm] (b) at (4.4,0) {2.2\\Temizlik kuralları\\1--8};
+  \node[surec,text width=3.0cm] (c) at (8.8,0) {2.3\\Aralık tutarlılığı\\($\le$60 s, $\le$500 m)};
+  \node[surec,text width=3.0cm] (d) at (8.8,-2.6) {2.4\\Zamansal diziler\\(10 dk boşlukta bölme)};
+  \node[surec,text width=3.0cm] (e) at (4.4,-2.6) {2.5\\Çağrı işareti\\dönemlerine bölme};
+  \node[depo,anchor=center] (d1) at (0,2.0) {D1\quad raw};
+  \node[depo,anchor=center] (t1) at (4.4,2.0) {T1\quad points};
+  \node[depo,anchor=center] (t2) at (8.8,2.0) {T2\quad segments};
+  \node[depo,anchor=center] (d2) at (0,-2.6) {D2\quad flights};
+  \draw[akis] (d1) -- (a);
+  \draw[akis] (a) -- (b);
+  \draw[akis] (b) -- (t1);
+  \draw[akis] (b) -- (c);
+  \draw[akis] (c) -- (t2);
+  \draw[akis] (c) -- (d);
+  \draw[akis] (d) -- (e);
+  \draw[akis] (e) -- (d2);
+\end{tikzpicture}

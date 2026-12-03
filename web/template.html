@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İstanbul Hava Trafik Analizi — Pano</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+ body{margin:0;font:13px/1.35 system-ui,sans-serif;color:#1b2631}
+ header{background:#1f4e79;color:#fff;padding:8px 14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+ header h1{font-size:16px;margin:0}
+ nav button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:4px;padding:4px 12px;cursor:pointer}
+ nav button.on{background:#fff;color:#1f4e79}
+ #wrap{display:flex;height:calc(100vh - 48px)}
+ #side{width:305px;overflow:auto;padding:10px 12px;border-right:1px solid #d5d8dc;box-sizing:border-box}
+ #map{flex:1}
+ fieldset{border:1px solid #d5d8dc;border-radius:6px;margin:0 0 9px;padding:6px 8px}
+ legend{font-weight:600}
+ label{display:block;margin:2px 0;cursor:pointer}
+ select,input[type=range]{width:100%}
+ .row{display:flex;gap:6px;align-items:center}
+ button.act{cursor:pointer;padding:3px 10px}
+ .small{font-size:11px;color:#566573}
+ .sw{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border-radius:2px}
+ #charts{display:none;height:calc(100vh - 48px);overflow:auto;padding:12px 18px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px}
+ table{border-collapse:collapse;font-size:12px;width:100%}
+ td,th{border-bottom:1px solid #e5e8e8;padding:3px 8px;text-align:left}
+ th{position:sticky;top:0;background:#f4f6f7}
+ #clock{font:600 20px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>İstanbul Hava Sahası — MobilityDB Zaman-Uzamsal Analiz Panosu</h1>
+  <nav><button id="tabMap" class="on">Harita</button> <button id="tabCharts">Grafikler ve doğrulama</button></nav>
+  <span class="small" style="color:#d6eaf8">Uçuş kimlikleri takma addır · Veri: OpenSky Network</span>
+</header>
+<div id="wrap">
+ <div id="side">
+  <fieldset><legend>Veri kümesi</legend>
+   <select id="src"><option value="weekly">27 Haziran 2022 (10 s)</option><option value="live">Kasım 2026 canlı (30 s)</option></select>
+  </fieldset>
+  <fieldset><legend>Hareketli uçaklar (27.06.2022)</legend>
+   <label><input type="checkbox" id="lAnim" checked> Uçakları göster</label>
+   <div class="row"><span id="clock">14:00</span><button class="act" id="play">▶ Oynat</button>
+     <select id="speed" style="width:80px"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option></select></div>
+   <input type="range" id="time" min="0" max="2879" value="1320">
+   <div class="small">Renk: irtifa — <span class="sw" style="background:#d73027"></span>&lt;600 m
+     <span class="sw" style="background:#fc8d59"></span>&lt;1,5 km <span class="sw" style="background:#e5b800"></span>&lt;3 km
+     <span class="sw" style="background:#4aa3df"></span>&lt;6 km <span class="sw" style="background:#313695"></span>üstü</div>
+  </fieldset>
+  <fieldset><legend>Yörüngeler</legend>
+   <label><input type="checkbox" id="lFlights"> Uçuş çizgileri (2022)</label>
+   <select id="airline"><option value="">Tüm havayolları</option></select>
+   <div class="small" id="flCount"></div>
+  </fieldset>
+  <fieldset><legend>Isı haritası (3 km)</legend>
+   <select id="heatMode"><option value="">Kapalı</option><option value="s">Mekânsal (tüm süre)</option><option value="t">Zaman-uzamsal (saat seç)</option></select>
+   <input type="range" id="hour" min="0" max="23" value="8"><div class="small" id="heatInfo"></div>
+  </fieldset>
+  <fieldset><legend>Güvenlik: aday yakınlaşmalar</legend>
+   <select id="thr"><option value="">Kapalı</option><option value="H5_V245">5 NM ve 245 m</option><option value="H3_V245">3 NM ve 245 m</option></select>
+   <label><input type="checkbox" id="sTerm" checked> <span class="sw" style="background:#1f4e79"></span>Terminal</label>
+   <label><input type="checkbox" id="sAir" checked> <span class="sw" style="background:#e67e22"></span>Diğer hava sahası</label>
+   <div class="small" id="safeInfo">ADS-B tabanlı adaylardır; ihlal tespiti değildir.</div>
+  </fieldset>
+  <fieldset><legend>Gürültü: ilçe geçişleri</legend>
+   <select id="noise"><option value="">Kapalı</option><option value="1000">Meydan üstü 1.000 m altı</option><option value="2000">Meydan üstü 2.000 m altı</option></select>
+   <div class="small">Renk: gözlem saati başına uçuş. Tıklayınca gündüz/akşam/gece.</div>
+  </fieldset>
+  <fieldset><legend>Temizlik: neyi çıkardık?</legend>
+   <label><input type="checkbox" id="lGaps"> Boşluklar (aynı çağrı işareti)</label>
+   <label><input type="checkbox" id="lRemoved"> Silinen konumlar (örneklem)</label>
+  </fieldset>
+  <fieldset><legend>Koridor kümeleri (DBSCAN)</legend>
+   <select id="clu"><option value="">Kapalı</option><option value="DEP">Kalkış</option><option value="ARR">İniş</option></select>
+  </fieldset>
+ </div>
+ <div id="map"></div>
+</div>
+<div id="charts">
+ <div class="grid">
+  <div id="cHourly"></div><div id="cSens"></div><div id="cClean"></div><div id="cSnap"></div><div id="cFunnel"></div><div id="cTraffic"></div>
+ </div>
+ <h3>ST-SQL ↔ Python doğrulama özeti</h3>
+ <div style="max-height:460px;overflow:auto"><table id="valTable"></table></div>
+</div>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const flip = c => [c[1], c[0]];
+const line = g => g.coordinates.map(flip);
+const map = L.map('map', {preferCanvas: true}).setView([41.05, 28.95], 9);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  {attribution: 'Altlık © Esri · Uçuş verisi: OpenSky Network', maxZoom: 16}).addTo(map);
+const G = {};
+['noise','heat','flights','gaps','removed','clusters','safety','anim','ref'].forEach(k => G[k] = L.layerGroup().addTo(map));
+L.polygon(D.area.box.coordinates[0].map(flip), {color:'#1f4e79', weight:2, fill:false, interactive:false}).addTo(G.ref);
+L.polygon(D.area.buf.coordinates[0].map(flip), {color:'#e67e22', weight:1.5, dashArray:'6 5', fill:false, interactive:false}).addTo(G.ref);
+D.airports.forEach(a => L.circleMarker(flip(a.g.coordinates), {radius:6, color:'#000', fillColor:'#000', fillOpacity:1})
+  .bindTooltip(a.ident, {permanent:true, direction:'right'}).bindPopup(a.name).addTo(G.ref));
+const src = () => $('src').value;
+const ramp = ['#fcffa4','#f9c932','#f98e09','#dd513a','#ac2f5e','#6a176e','#2b0b57'];
+const pick = (v, br) => ramp[br.filter(b => v >= b).length];
+
+/* animation */
+const altColor = z => z == null ? '#555' : z < 600 ? '#d73027' : z < 1500 ? '#fc8d59' : z < 3000 ? '#e5b800' : z < 6000 ? '#4aa3df' : '#313695';
+function drawAnim() {
+  G.anim.clearLayers();
+  const k = +$('time').value, utc = k * 30, loc = (utc + 3 * 3600) % 86400;
+  $('clock').textContent = String(Math.floor(loc / 3600)).padStart(2,'0') + ':' + String(Math.floor(loc % 3600 / 60)).padStart(2,'0');
+  if (!$('lAnim').checked || src() !== 'weekly') return;
+  const tails = {};
+  for (let j = Math.max(0, k - 6); j <= k; j++) (D.anim[j] || []).forEach(p => (tails[p[0]] = tails[p[0]] || []).push([p[2], p[1], j, p[3]]));
+  Object.entries(tails).forEach(([i, t]) => {
+    const last = t[t.length - 1]; if (last[2] !== k) return;
+    L.polyline(t.map(p => [p[0], p[1]]), {color: altColor(last[3]), weight:2, opacity:0.6, interactive:false}).addTo(G.anim);
+    L.circleMarker([last[0], last[1]], {radius:4, color:altColor(last[3]), fillOpacity:1})
+      .bindTooltip(`${D.animIds[i]} · ${last[3] ?? '?'} m`).addTo(G.anim);
+  });
+}
+let timer = null;
+$('play').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Oynat'; return; }
+  $('play').textContent = '❚❚ Durdur';
+  timer = setInterval(() => { $('time').value = (+$('time').value + +$('speed').value) % 2880; drawAnim(); }, 200);
+};
+/* flights */
+[...new Set(D.flights.map(f => f.a).filter(Boolean))].map(a => [a, D.flights.filter(f => f.a === a).length])
+  .sort((x, y) => y[1] - x[1]).forEach(([a, n]) => $('airline').add(new Option(`${a} (${n})`, a)));
+function drawFlights() {
+  G.flights.clearLayers(); $('flCount').textContent = '';
+  if (!$('lFlights').checked || src() !== 'weekly') return;
+  const sel = D.flights.filter(f => !$('airline').value || f.a === $('airline').value);
+  sel.forEach(f => L.polyline(line(f.g), {color:'#c0392b', weight: $('airline').value ? 1.2 : 0.6, opacity: $('airline').value ? 0.6 : 0.3})
+    .bindPopup(`<b>${f.id}</b><br>Havayolu: ${f.a || '—'}<br>Başlangıç: ${f.t}<br>${f.km} km · ${f.dk} dk<br>${f.ev || ''}`).addTo(G.flights));
+  $('flCount').textContent = sel.length + ' uçuş; bilgi için çizgiye tıklayın.';
+}
+/* heat */
+function drawHeat() {
+  G.heat.clearLayers(); const mode = $('heatMode').value, s = src(), h = +$('hour').value; $('heatInfo').textContent = '';
+  if (!mode) return;
+  if (mode === 's') {
+    const br = s === 'weekly' ? [5,15,30,60,120,240] : [20,60,120,240,480,960];
+    D.cells[s].forEach((c, i) => L.polygon(c, {stroke:false, fillColor:pick(D.heat[s][i], br), fillOpacity:0.7})
+      .bindTooltip(`${D.heat[s][i]} uçuş`).addTo(G.heat));
+    $('heatInfo').textContent = 'Hücreden geçen farklı uçuş sayısı.';
+  } else {
+    const d = D.heatst[s][h];
+    $('heatInfo').textContent = d ? `${h}:00–${h+1}:00 · ${d.n} gözlem saatinin ortalaması` : `${h}:00: tam gözlenen saat yok (sıfır trafik değil)`;
+    if (d) d.v.forEach(([i, v]) => L.polygon(D.cells[s][i], {stroke:false, fillColor:pick(v, [0.5,1,2,4,8,16]), fillOpacity:0.75})
+      .bindTooltip(`${v} uçuş/saat`).addTo(G.heat));
+  }
+}
+/* safety */
+function drawSafety() {
+  G.safety.clearLayers(); const thr = $('thr').value; if (!thr) return;
+  const ev = D.safety.filter(e => e.s === src() && e.thr === thr &&
+    ((e.area === 'terminal' && $('sTerm').checked) || (e.area === 'airspace' && $('sAir').checked)));
+  ev.forEach(e => {
+    const a = flip(e.a.coordinates), b = flip(e.b.coordinates), c = e.area === 'terminal' ? '#1f4e79' : '#e67e22';
+    L.polyline([a, b], {color:'#111', weight:1}).addTo(G.safety);
+    L.circleMarker([(a[0]+b[0])/2, (a[1]+b[1])/2], {radius:5, color:c, fillOpacity:0.8})
+      .bindPopup(`<b>${e.ida} – ${e.idb}</b><br>En yakın an: ${e.t}<br>Yatay: ${e.h} NM<br>Düşey: ${e.dz} m<br>Süre: ${e.dur} s<br>İrtifa: ${e.za} / ${e.zb} m`).addTo(G.safety);
+  });
+  $('safeInfo').textContent = `${ev.length} olay. ADS-B tabanlı adaylardır; ihlal tespiti değildir.`;
+}
+/* noise */
+const dist = Object.fromEntries(D.districts.map(d => [d.id, d]));
+function drawNoise() {
+  G.noise.clearLayers(); const h = +$('noise').value; if (!h) return;
+  D.noise.filter(n => n.s === src() && n.h === h).forEach(n => {
+    const d = dist[n.id];
+    const col = ['#ffffcc','#fed976','#feb24c','#fd8d3c','#e31a1c','#800026'][[0.1,0.5,1,5,15].filter(b => n.r >= b).length];
+    L.geoJSON(d.g, {style:{color:'#555', weight:0.8, fillColor:col, fillOpacity:0.7}})
+      .bindPopup(`<b>${d.name}</b> (${d.province})<br>${n.flights} uçuş (${n.dep} kalkış, ${n.arr} iniş)<br>Gündüz ${n.day} · Akşam ${n.evening} · Gece ${n.night}<br>Toplam ${n.dk} uçak·dakika<br>${n.r} uçuş / gözlem saati`)
+      .bindTooltip(`${d.name}: ${n.flights}`).addTo(G.noise);
+  });
+}
+/* cleaning and clusters */
+function drawClean() {
+  G.gaps.clearLayers(); G.removed.clearLayers();
+  if ($('lGaps').checked) D.gaps.filter(g => g.s === src()).forEach(g => L.polyline(line(g.g), {color:'#c0392b', weight:2, dashArray:'6 6'})
+    .bindPopup(`<b>${g.u}</b><br>Boşluk: ${g.dk} dk<br>Uçlar arası: ${g.km} km<br>Bölünmeseydi bu doğru parçası uçulmuş sayılacaktı.`).addTo(G.gaps));
+  const col = {3:'#c0392b',4:'#000',5:'#000',6:'#6c3483',7:'#27ae60'};
+  if ($('lRemoved').checked) D.removed.filter(r => r.s === src()).forEach(r =>
+    L.circleMarker(flip(r.g.coordinates), {radius: r.r === 3 || r.r === 6 ? 2 : 6, color:col[r.r], weight:1, fillOpacity:0.6})
+    .bindTooltip(`Kural ${r.r}: ${D.rules[r.r]}`).addTo(G.removed));
+}
+const pal = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#bcbd22','#17becf'];
+function drawClusters() {
+  G.clusters.clearLayers(); const k = $('clu').value; if (!k) return;
+  D.clusters.filter(c => c.s === src() && c.kind === k).forEach(c => L.circleMarker(flip(c.g.coordinates),
+    {radius:4, color: c.c < 0 ? '#888' : pal[c.c % 9], fillOpacity: c.c < 0 ? 0.3 : 0.8, weight:1})
+    .bindTooltip(`${c.ident} ${c.c < 0 ? 'gürültü' : 'küme ' + c.c}`).addTo(G.clusters));
+}
+function all() { drawAnim(); drawFlights(); drawHeat(); drawSafety(); drawNoise(); drawClean(); drawClusters(); }
+$('time').oninput = drawAnim; $('lAnim').onchange = drawAnim;
+$('lFlights').onchange = drawFlights; $('airline').onchange = () => { $('lFlights').checked = true; drawFlights(); };
+$('heatMode').onchange = drawHeat; $('hour').oninput = () => { $('heatMode').value = 't'; drawHeat(); };
+['thr','sTerm','sAir'].forEach(i => $(i).onchange = drawSafety); $('noise').onchange = drawNoise;
+['lGaps','lRemoved'].forEach(i => $(i).onchange = drawClean); $('clu').onchange = drawClusters;
+$('src').onchange = all;
+/* charts */
+let chartsDone = false;
+function charts() {
+  if (chartsDone) return; chartsDone = true;
+  const L2 = t => ({title:{text:t, font:{size:13}}, margin:{t:40, r:10, b:45, l:55}, height:340});
+  const hr = [];
+  ['LTFM','LTFJ'].forEach((a, i) => ['weekly','live'].forEach(s => { const d = D.hourly.filter(r => r.ident === a && r.s === s);
+    hr.push({x:d.map(r => r.h), y:d.map(r => r.dep + r.arr), name:`${a} ${s === 'weekly' ? '2022' : '2026'}`, mode:'lines+markers',
+             line:{dash: s === 'weekly' ? 'solid' : 'dot', color: i ? '#e67e22' : '#1f4e79'}}); }));
+  Plotly.newPlot('cHourly', hr, {...L2('Saatlik hareket (kalkış + iniş), tam gözlenen saatlerin ortalaması'), xaxis:{title:'Yerel saat'}}, {responsive:true, displayModeBar:false});
+  const order = ['H5_V300','H5_V245','H3_V300','H3_V245'], lab = ['5 NM/300 m','5 NM/245 m','3 NM/300 m','3 NM/245 m'];
+  const sens = [];
+  ['weekly','live'].forEach(s => ['terminal','airspace'].forEach(a => sens.push({type:'bar', x:lab,
+    y:order.map(t => (D.sensitivity.find(r => r.s === s && r.thr === t && r.area === a) || {n:0}).n),
+    name:`${s === 'weekly' ? '2022' : '2026'} ${a === 'terminal' ? 'terminal' : 'diğer'}`})));
+  Plotly.newPlot('cSens', sens, {...L2('Aday yakınlaşma sayısının eşiğe duyarlılığı'), barmode:'group', yaxis:{type:'log'}}, {responsive:true, displayModeBar:false});
+  Plotly.newPlot('cClean', ['weekly','live'].map(s => { const d = D.clean.filter(r => r.s === s && r.rows_removed > 0);
+    return {type:'bar', x:d.map(r => 'Kural ' + r.step), y:d.map(r => r.pct), hovertext:d.map(r => r.rule), name: s === 'weekly' ? '2022' : '2026'}; }),
+    {...L2('Temizlik kurallarının sildiği satır (ham verinin %\'si)'), barmode:'group', xaxis:{categoryorder:'category ascending'}}, {responsive:true, displayModeBar:false});
+  Plotly.newPlot('cSnap', [{type:'bar', x:D.snapshot.map(r => r.threshold_m + ' m'), y:D.snapshot.map(r => r.missed_pct),
+    text:D.snapshot.map(r => `${r.missed_by_snapshot_join}/${r.continuous_pairs}`), marker:{color:'#e67e22'}}],
+    {...L2('Örnek eşleştirmenin kaçırdığı yakın çiftler (%) — sürekli yörüngeye göre')}, {responsive:true, displayModeBar:false});
+  const f = D.funnel.filter(r => r.path === '2B' && r.gist === 'on' || (r.path === '2B' && r.step === 0));
+  const stages = f.filter(r => r.step < 9);
+  Plotly.newPlot('cFunnel', stages.length ? [{type:'funnel', y:stages.map(r => r.label), x:stages.map(r => r.pairs), textinfo:'value+percent initial'}] : [],
+    {...L2('Self-join hunisi (Q6): süzgeçlerden sonra kalan uçuş çifti'), margin:{t:40, l:230, r:20, b:30}}, {responsive:true, displayModeBar:false});
+  const tv = D.traffic;
+  Plotly.newPlot('cTraffic', [{type:'bar', x:tv.map(r => `${r.source === 'weekly' ? '22' : '26'} ${r.ident} ${r.kind}`), y:tv.map(r => r.n_sql), name:'ST-SQL'},
+    {type:'bar', x:tv.map(r => `${r.source === 'weekly' ? '22' : '26'} ${r.ident} ${r.kind}`), y:tv.map(r => r.traffic_dedup), name:'traffic (yinelenenler ayıklandı)'},
+    {type:'bar', x:tv.map(r => `${r.source === 'weekly' ? '22' : '26'} ${r.ident} ${r.kind}`), y:tv.map(r => r.matched), name:'eşleşen'}],
+    {...L2('Kalkış / iniş: ST-SQL olayları ve traffic uç nokta denetimi (büyük havalimanları)'), barmode:'group'}, {responsive:true, displayModeBar:false});
+  const fmt = v => v == null ? '' : typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(3)) : v;
+  $('valTable').innerHTML = '<tr><th>Analiz</th><th>Veri</th><th>Ölçüt</th><th>ST-SQL</th><th>Python</th><th>Değer</th></tr>' +
+    D.validation.map(r => `<tr><td>${r.analysis}</td><td>${r.source}</td><td>${r.metric}</td><td>${fmt(r.sql)}</td><td>${fmt(r.python)}</td><td>${fmt(r.value)}</td></tr>`).join('');
+}
+function tab(c) { $('wrap').style.display = c ? 'none' : 'flex'; $('charts').style.display = c ? 'block' : 'none';
+  $('tabMap').classList.toggle('on', !c); $('tabCharts').classList.toggle('on', c); if (c) charts(); else map.invalidateSize(); }
+$('tabMap').onclick = () => tab(false); $('tabCharts').onclick = () => tab(true);
+/* optional start state from the URL, e.g. #src=live&thr=H5_V245&tab=charts */
+const opt = new URLSearchParams(location.hash.slice(1));
+for (const [k, v] of opt) { const el = $(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; }
+all(); if (opt.get('tab') === 'charts') tab(true);
+</script>
+</body>
+</html>

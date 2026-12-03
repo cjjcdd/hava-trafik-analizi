@@ -1,0 +1,9 @@
+test,type,value,ms_median,ms_min,ms_max,runs,load1,cores,provisional,measured_at
+toplam yörünge uzunluğu,tgeompoint (32635),481700446.75011826,15.6,15.4,15.7,5,2.27,16,0,2026-12-03T22:12:09
+toplam yörünge uzunluğu,tgeogpoint (WGS84),481701236.94897896,149.0,148.7,152.8,5,2.27,16,0,2026-12-03T22:12:10
+havalimanına 10 km yaklaşan uçuşlar (eDwithin),tgeompoint (32635),2276.0,54.3,54.1,54.9,5,2.27,16,0,2026-12-03T22:12:10
+havalimanına 10 km yaklaşan uçuşlar (eDwithin),tgeogpoint (WGS84),2275.0,225.2,225.0,225.4,5,2.27,16,0,2026-12-03T22:12:12
+"en yakın yaklaşma, 2.000 uçuş çifti",tgeompoint (32635),2000.0,103.2,102.7,103.4,5,2.25,16,0,2026-12-03T22:12:12
+"en yakın yaklaşma, 2.000 uçuş çifti",tgeogpoint (WGS84),2000.0,294.9,290.0,295.5,5,2.25,16,0,2026-12-03T22:12:14
+"zamansal uzaklık (<->), 500 uçuş çifti",tgeompoint (32635),500.0,26.7,26.6,27.4,5,2.25,16,0,2026-12-03T22:12:15
+"zamansal uzaklık (<->), 500 uçuş çifti",tgeogpoint (WGS84),500.0,78.0,77.8,78.4,5,2.25,16,0,2026-12-03T22:12:15

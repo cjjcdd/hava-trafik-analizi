@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  paket/.style={draw,rectangle split,rectangle split parts=2,font=\footnotesize,align=left,fill=white,text width=4.0cm,rectangle split part fill={acikgri,white}},
+  bag/.style={-{Stealth[length=2.2mm]},dashed,thick}]
+  \node[paket,anchor=north] (col) at (0,0) {\guillemotleft modül\guillemotright\ \textbf{collector, ingest}\nodepart{two}opensky\_collector\\load\_weekly, load\_live\\load\_reference, load\_districts\_r2\\common: connect()};
+  \node[paket,anchor=north] (sql) at (5.6,0) {\guillemotleft modül\guillemotright\ \textbf{sql/20--32}\nodepart{two}temizlik, yörünge, olaylar\\ısı, güvenlik, gürültü\\küme, anomali, boşluk\\yayın analizleri, QGIS katmanları};
+  \node[paket,anchor=north] (ana) at (11.2,0) {\guillemotleft modül\guillemotright\ \textbf{analysis}\nodepart{two}validate\\traffic\_validate\\traffic\_difference\\bench\_timing};
+  \node[paket,anchor=north] (viz) at (5.6,-4.4) {\guillemotleft modül\guillemotright\ \textbf{viz}\nodepart{two}r2\_common: q(), geoq()\\r2\_data, r2\_analysis\\r2\_publications, r2\_timing\\r2\_animation};
+  \node[paket,anchor=north] (gui) at (11.2,-4.4) {\guillemotleft modül\guillemotright\ \textbf{qgis, web}\nodepart{two}build\_project (PyQGIS)\\build\_dashboard\\template.html (Leaflet, Plotly)};
+  \draw[bag] (col.east |- 0,-0.9) -- node[etiket,above] {yükler} (sql.west |- 0,-0.9);
+  \draw[bag] (ana.west |- 0,-0.9) -- node[etiket,above] {okur} (sql.east |- 0,-0.9);
+  \draw[bag] (viz.north) -- node[etiket,right] {okur} (sql.south);
+  \draw[bag] (gui.west |- 0,-5.4) -- node[etiket,above] {kullanır} (viz.east |- 0,-5.4);
+\end{tikzpicture}

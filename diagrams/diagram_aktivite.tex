@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm,node distance=0.55cm]
+  \node[circle,fill=black,minimum size=0.35cm] (bas) at (0,0) {};
+  \node[aktivite,below=0.45cm of bas] (a1) {Hizmeti başlat, son sorgu zamanını oku};
+  \node[karar,below=of a1] (k1) {Belirteç süresi\\(30 dk) doldu mu?};
+  \node[aktivite,right=1.2cm of k1,text width=3.4cm] (a2) {OAuth2 ile yeni belirteç al};
+  \node[aktivite,below=of k1] (a3) {\texttt{/states/all} isteği gönder (analiz kutusu)};
+  \node[karar,below=of a3] (k2) {Yanıt\\başarılı mı?};
+  \node[aktivite,right=1.2cm of k2,text width=3.4cm] (a5) {Hatayı günlüğe yaz, bekleme süresini artır};
+  \node[aktivite,below=of k2] (a4) {Yanıtı gzip bloğu olarak diske ekle};
+  \node[aktivite,below=of a4] (a6) {Bir sonraki 30 s'lik sorgu anına kadar bekle};
+  \draw[akis] (bas) -- (a1);
+  \draw[akis] (a1) -- (k1);
+  \draw[akis] (k1) -- node[etiket,above] {evet} (a2);
+  \draw[akis] (a2) |- (a3);
+  \draw[akis] (k1) -- node[etiket,right] {hayır} (a3);
+  \draw[akis] (a3) -- (k2);
+  \draw[akis] (k2) -- node[etiket,above] {hayır} (a5);
+  \draw[akis] (k2) -- node[etiket,right] {evet} (a4);
+  \draw[akis] (a5) |- (a6);
+  \draw[akis] (a4) -- (a6);
+  \draw[akis] (a6.west) -- ++(-1.1,0) |- (k1.west);
+\end{tikzpicture}

@@ -1,0 +1,6 @@
+# Separate environment (.venv-traffic): traffic 2.13 does not run on pandas 3.
+traffic==2.13
+pandas<3
+psycopg[binary]
+python-dotenv
+setuptools

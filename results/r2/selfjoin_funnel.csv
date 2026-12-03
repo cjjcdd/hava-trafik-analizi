@@ -1,0 +1,15 @@
+path,step,label,pairs,gist,ms_median,ms_min,ms_max,runs,estimated,load1,cores,provisional,measured_at,far10km
+2B,0,tüm çiftler (süzgeçsiz),5166505,off,342.6,342.2,351.7,5,0,1.71,16,0,2026-12-03T16:21:17,
+2B,1,"+ rota sınırlayıcı kutusu (&&, GiST)",3107408,on,1094.8,1083.4,1104.7,5,0,1.97,16,0,2026-12-03T16:21:24,
+2B,1,"+ rota sınırlayıcı kutusu (&&, GiST)",3107408,off,588.1,585.2,590.8,5,0,1.97,16,0,2026-12-03T16:21:28,
+2B,2,+ zaman örtüşmesi,96328,on,1054.6,1050.3,1065.3,5,0,2.28,16,0,2026-12-03T16:21:35,
+2B,2,+ zaman örtüşmesi,96328,off,568.8,568.2,579.7,5,0,2.18,16,0,2026-12-03T16:21:39,
+2B,3,+ ST_Intersects (rotalar kesişiyor),49708,on,1728.2,1709.9,1761.2,5,0,2.53,16,0,2026-12-03T16:21:51,
+2B,3,+ ST_Intersects (rotalar kesişiyor),49708,off,993.8,984.3,1005.9,5,0,2.64,16,0,2026-12-03T16:21:57,
+uzay-zaman,1,"uzay-zaman kutusu (Flight && Flight, GiST)",97135,on,3660.5,3641.4,3682.6,5,0,2.16,16,0,2026-12-03T16:22:23,
+uzay-zaman,1,"uzay-zaman kutusu (Flight && Flight, GiST)",97135,off,79832.3,79832.3,79832.3,1,0,1.72,16,0,2026-12-03T16:23:43,
+uzay-zaman,2,+ ST_Intersects,50072,on,4197.4,4186.7,4233.2,5,0,1.49,16,0,2026-12-03T16:24:12,
+2B,9,en yakın yaklaşma (süzgeçten geçen çiftler),49708,on,3484.9,3473.3,3491.3,5,0,1.45,16,0,2026-12-03T16:24:36,44356.0
+uzay-zaman,9,en yakın yaklaşma (süzgeçten geçen çiftler),50072,on,5948.7,5943.2,5982.8,5,0,1.35,16,0,2026-12-03T16:25:18,44715.0
+süzgeçsiz,9,en yakın yaklaşma (tüm çiftler; 20.000 örnekten tahmin),5166505,-,100024.0,99662.0,100101.0,5,1,1.32,16,0,2026-12-03T16:25:22,
+süzgeçsiz,9,en yakın yaklaşma (tüm çiftler; tam koşu),5166505,-,83536.0,83536.0,83536.0,1,0,1.26,16,0,2026-12-03T16:26:45,

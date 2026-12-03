@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  tablo/.style={draw,rectangle split,rectangle split parts=2,font=\footnotesize,align=left,fill=white,text width=3.9cm,rectangle split part fill={acikgri,white}}]
+  \node[tablo,anchor=north] (raw) at (0,0) {\textbf{raw} (görünüm)\nodepart{two}source, et, icao24, lat, lon,\\velocity, vertrate, callsign,\\onground, baroaltitude,\\geoaltitude, lastposupdate};
+  \node[tablo,anchor=north] (pt) at (5.5,0) {\textbf{points}\nodepart{two}raw alanları\\tpos (konum zamanı)\\geom (Point, 32635)\\reason (silme kuralı; boş: kullanılır)};
+  \node[tablo,anchor=north,text width=4.2cm] (fl) at (11.2,0) {\textbf{flights} (çekirdek tablo)\nodepart{two}flightid (PK)\\source, icao24, callsign, anon\_id\\trip: tgeompoint(32635)\\velocity, vrate, geoalt, baroalt: tfloat\\reliable: tstzspanset\\traj: geometry, in\_box\\GiST(trip), GiST(traj)};
+  \node[tablo,anchor=north] (az) at (0,-5.2) {\textbf{airportzone}\nodepart{two}ident (PK), elev\_m\\pt, zone10k (geometry)};
+  \node[tablo,anchor=north] (di) at (5.5,-5.2) {\textbf{districts}\nodepart{two}id (PK), name, province\\geom (MultiPolygon, 32635)};
+  \node[tablo,anchor=north,text width=4.2cm] (al) at (11.2,-5.2) {\textbf{airlines}\nodepart{two}icao (PK), name};
+  \draw[akis] (raw.east |- 0,-1) -- node[etiket,above] {temizlik} (pt.west |- 0,-1);
+  \draw[akis] (pt.east |- 0,-1) -- node[etiket,above] {dizi} (fl.west |- 0,-1);
+  \draw[thick,dashed] (fl.south west) -- node[etiket,pos=0.55] {N : M (eIntersects)} (az.north);
+  \draw[thick,dashed] ([xshift=-8mm]fl.south) -- node[etiket,pos=0.4] {N : M (atGeometry)} (di.north);
+  \draw[thick,dashed] ([xshift=8mm]fl.south) -- node[etiket,right,pos=0.5] {N : 1 (ön ek)} ([xshift=8mm]al.north);
+\end{tikzpicture}
