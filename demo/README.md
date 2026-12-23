@@ -5,7 +5,9 @@ Veritabanı veya Docker kurmadan denenebilen iki sürüm. İkisi de aynı veriyi
 geometrisi bu veride yoktur; olay başına yalnızca CPA orta noktasına göre göreli konum parçaları (10 s örnekleme) vardır.
 
 ## 1. Tarayıcıda (kurulumsuz)
-`docs/demo/index.html` tek dosyadır; çift tıklayarak açılır (Plotly CDN'den yüklenir, internet gerekir).
+`docs/demo/index.html` ve yanındaki `media/` klasörü (video, tanıtım klibi, kapak karesi). Yerelde açmak için `docs/demo` içinde `python3 -m http.server` yeterlidir (Plotly CDN'den yüklenir, internet gerekir).
+Sayfanın kaynağı `demo/site/` altındadır (`style.css`, `body.html`, `panels.html`, `app.js`); `demo/build_static.py` bunları veriyle birleştirir.
+Gömülü video, kapanış (isim ve öğrenci bilgisi) sahnesi çıkarılmış 2 dk 46 sn'lik kesittir.
 Depo GitHub Pages ile yayımlanırsa (Settings → Pages → Branch `main`, klasör `/docs`) adresi
 `https://cjjcdd.github.io/hava-trafik-analizi/demo/` olur.
 

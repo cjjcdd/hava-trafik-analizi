@@ -21,7 +21,7 @@ NEW_IN_FINAL = [
     "158 aday olayın tamamı panoda ve QGIS projesinde; seçince yakınlaştırma, uzaklık ve düşey fark grafiği (3.3, 4.2.9)",
     "Bölütleme, 'kayıt dışı kalma analizi' olarak yeniden yazıldı (3.1.5)",
     "196 uçuşluk elle etiketli doğrulama, kesinlik/duyarlılık, eşik duyarlılığı ve traffic karşılaştırması (4.3.4)",
-    "2. ara rapordaki notların uygulanması (Hoca notları sekmesi)",
+    "2. ara rapordaki 15 notun uygulanması",
 ]
 
 # (advisor note, what was done, report section, status)

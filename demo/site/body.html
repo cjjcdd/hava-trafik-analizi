@@ -1,0 +1,38 @@
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="top"><a class="logo" href="#top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Hava Trafik Analizi</a>
+<nav aria-label="Bölümler"><a href="#video">Video</a><a href="#nasil">Nasıl çalışıyor</a><a href="#dene">Dene</a><a href="#yenilikler">Yenilikler</a><a href="#paylas">Paylaş</a></nav>
+<a class="btn fill" href="#dene">Demoyu dene</a></header>
+<main id="main"><span id="top"></span>
+<section class="hero" aria-labelledby="h1"><div>
+<p class="eyebrow">MobilityDB · ST-SQL · OpenSky</p>
+<h1 id="h1">İstanbul semalarındaki <span style="color:var(--blue)">158</span> aday yakınlaşmayı bulan SQL.</h1>
+<p class="lead">OpenSky verisi, uçuş başına bir zamansal yörüngeye dönüşür. Kalkışlar, yakınlaşmalar ve gürültü tek sorgu dilinde çıkar; sonuçlar bağımsız bir Python hesabı, EUROCONTROL sayıları ve elle etiketli 196 uçuşla sınanır.</p>
+<div class="ctas"><a class="btn fill" href="#dene">Demoyu dene</a><a class="btn line" href="#video">Videoyu izle · 2 dk 46 sn</a></div></div>
+<div class="vcard"><video id="teaser" muted loop playsinline preload="metadata" poster="media/poster.jpg" aria-label="CPA olaylarını seçip yakınlaştıran kısa gösterim"><source src="media/teaser.mp4" type="video/mp4"></video></div></section>
+<div class="stats" id="stats" aria-label="Sayılarla"></div>
+
+<section id="video" aria-labelledby="h-video"><p class="eyebrow">Baştan sona</p><h2 id="h-video">Üç dakikada tüm sistem</h2>
+<p class="sub">Toplamadan arayüze, çalışan sistem üzerinde. Soldaki bölüm listesinden istediğiniz yere atlayın.</p>
+<div class="watch"><div class="vcard"><video id="main-video" controls preload="metadata" poster="media/poster.jpg"><source src="media/hava-trafik-analizi.mp4" type="video/mp4">Tarayıcınız video oynatmayı desteklemiyor.</video></div><div class="chapters" id="chapters" role="list" aria-label="Video bölümleri"></div></div></section>
+
+<section id="nasil" aria-labelledby="h-nasil"><p class="eyebrow">Nasıl çalışıyor</p><h2 id="h-nasil">Altı adımda ham veriden sonuca</h2><p class="sub" id="sum"></p><div class="steps" id="flow"></div></section>
+
+<section id="dene" aria-labelledby="h-dene"><div class="try"><p class="eyebrow">Etkileşimli</p><h2 id="h-dene">Kendiniz deneyin</h2>
+<p class="sub">Tüm aday olayları gezin, iki uçak tanımlayıp CPA'sını hesaplayın, kalkış/iniş kuralına kendi yükseklik profilinizi verin. Veritabanı gerekmez.</p>
+<div class="chips" id="chips" role="tablist"></div>
+@@PANELS@@
+</div></section>
+
+<section id="yenilikler" aria-labelledby="h-yeni"><p class="eyebrow">Sürüm notları</p><h2 id="h-yeni">Yenilikler</h2><p class="sub">Projenin üç aşaması ve her birinde eklenenler.</p>
+<div class="rel"><div class="release"><span class="tag">Final</span><div><h3>Yakınlaşmalar ve doğrulama</h3><ul id="newl"></ul>
+<details><summary>2. ara rapordaki 15 notun karşılığı</summary><div id="notes" class="scroll" style="max-height:none"></div></details></div></div>
+<div class="release"><span class="tag">2. ara rapor</span><div><h3>Metrik veri hattı ve ilk analizler</h3><ul><li>EPSG:32635 metrik şemada temizlik ve uçuş başına tek tgeompoint yörünge</li><li>Isı haritaları, eDwithin/tDwithin ile yakınlaşma analizi, ilçe bazlı gürültü, rota kümeleme</li><li>Bağımsız Python doğrulaması ve traffic kütüphanesiyle karşılaştırma</li><li>HTML pano ve QGIS projesi</li></ul></div></div>
+<div class="release"><span class="tag">1. ara rapor</span><div><h3>İlk sürüm</h3><ul><li>Q1–Q6 sorguları (nokta, yörünge, kalkış/iniş, sektör, havayolu, yakın uçuş çiftleri) ve ilk veri şeması</li></ul></div></div></div></section>
+
+<section id="paylas" aria-labelledby="h-paylas"><div class="share"><p class="eyebrow">Paylaş</p><h2 id="h-paylas">Tek cümlede</h2>
+<blockquote id="sharetxt">İstanbul hava sahasında 158 aday yakınlaşmayı MobilityDB ve ST-SQL ile bulan, sonuçları EUROCONTROL sayıları ve elle etiketli 196 uçuşla sınayan bir proje. Tarayıcıda deneyin: https://cjjcdd.github.io/hava-trafik-analizi/demo/</blockquote>
+<div class="ctas"><button class="btn fill" id="copy" type="button">Metni kopyala</button><a class="btn line" href="https://github.com/cjjcdd/hava-trafik-analizi">Kaynak kod (GitHub)</a></div></div></section>
+</main>
+<footer><p>Aday yakınlaşmalar ADS-B tabanlı adaylardır, ihlal tespiti değildir. Hesaplayıcılar sabit hızlı doğrusal hareket varsayar; raporun SQL işlevleri gerçek yörünge üzerinde çalışır.</p>
+<p>Veri: OpenSky Network (27 Haziran 2022 haftalık örnek, Kasım 2026 canlı toplama; canlı kapsama yaklaşık 83 saat). Ham satır, mutlak konum, tam yörünge, çağrı işareti, ICAO24 ve GADM geometrisi bu sayfada yoktur; uçaklar takma kimlikle (U#####) görünür.</p>
+<p>BLM3010 Bilgisayar Projesi, Yıldız Teknik Üniversitesi.</p></footer>
