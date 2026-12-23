@@ -5,11 +5,14 @@
 
 Single self-contained file (data embedded; Plotly from a CDN). Same logic as demo/core.py, ported to JavaScript.
 """
-import json
+import json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import project_info as PI  # noqa: E402
 data = json.loads((ROOT / "demo" / "data" / "demo_data.json").read_text(encoding="utf-8"))
+data["info"] = dict(summary=PI.SUMMARY, flow=PI.FLOW, new=PI.NEW_IN_FINAL, notes=PI.NOTES, sql=PI.SQL)
 payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 HTML = r"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -26,14 +29,18 @@ table{border-collapse:collapse;font-size:13px;margin:8px 0}th,td{border:1px soli
 select,input,button.act,textarea{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:5px}button.act{background:#1f3a5f;color:#fff;border-color:#1f3a5f;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}.row label{display:flex;flex-direction:column;font-size:12px;color:#555;gap:2px}.row input{width:96px}
 .note{background:#fff7e0;border-left:4px solid #e0a800;padding:8px 12px;margin:10px 0;font-size:13px}.res{background:#eef6ee;border-left:4px solid #3a8a3a;padding:8px 12px;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.flow div{flex:1 1 150px;background:#fff;border:1px solid #cfd6e0;border-top:4px solid #1f3a5f;border-radius:6px;padding:8px 10px;font-size:13px}.flow b{display:block;font-size:14px;color:#1f3a5f}.flow i{color:#777;font-size:12px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.cards div{flex:1 1 170px;background:#fff;border:1px solid #d4d8de;border-radius:6px;padding:10px 12px}.cards b{display:block;font-size:22px;color:#1f3a5f}.cards span{font-size:12px;color:#555}
+pre.code{background:#1e2530;color:#e6edf3;padding:12px 14px;border-radius:6px;overflow:auto;font-size:12.5px;line-height:1.45}
+.st-yapıldı{color:#2a7a2a}.st-kısmen{color:#b36b00}.st-uygulanmadı{color:#b02a2a}td.l,#notes th{text-align:left}
 .scroll{max-height:280px;overflow:auto;border:1px solid #d4d8de}.scroll table{margin:0;width:100%}.scroll tr{cursor:pointer}.scroll tr:hover{background:#eef6ff}.scroll tr.sel{background:#cfe3ff}
 </style></head><body>
 <header><h1>Hava Trafik Analizi: demo</h1><p>MobilityDB / ST-SQL ile İstanbul hava sahası. Veritabanı gerekmez; toplu sonuçlar ve takma kimlikli (U#####) CPA olayları; mutlak konum ve ham yörünge yok.</p></header>
 <nav id="nav"></nav><main>
-<section id="t0"><p>Bu sayfa, raporun sonuçlarını denemek içindir. Aday yakınlaşmalar ADS-B tabanlı adaylardır; <b>ihlal tespiti değildir</b>. Hesaplayıcılar sabit hızlı doğrusal hareket varsayar; raporun SQL işlevleri gerçek yörünge üzerinde çalışır (MobilityDB <code>nearestApproachDistance</code> ile 30 rastgele çiftte fark 0,000 m).</p>
-<p>Veri: OpenSky Network (27 Haziran 2022 haftalık örnek, Kasım 2026 canlı toplama). Ham satır, mutlak konum, tam yörünge, çağrı işareti, ICAO24 ve GADM geometrisi bu sayfada yoktur; olay başına yalnızca CPA orta noktasına göre göreli konum parçaları vardır.</p>
-<ul><li><b>Kalkış ve iniş:</b> saatlik sayılar ve EUROCONTROL karşılaştırması</li><li><b>CPA olayları:</b> tüm aday olaylar, birini seçince uzaklık-zaman grafiği ve göreli plan</li><li><b>CPA hesaplayıcı</b> ve <b>Kalkış/iniş kuralı</b>: kendi girdinizle deneyin</li><li><b>Güvenlik ve gürültü</b>, <b>Doğrulama</b>: toplu tablolar</li></ul>
-<div class="note">Tam arayüz (SQL sandbox dahil) için yerelde <code>python demo/app.py</code> (Gradio).</div></section>
+<section id="t0"><p id="sum"></p><h4>Sistem baştan sona</h4><div class="flow" id="flow"></div><h4>Sayılarla</h4><div class="cards" id="cards"></div><h4>Finalde eklenen veya yenilenen</h4><ul id="newl"></ul>
+<div class="note">Aday yakınlaşmalar ADS-B tabanlı adaylardır, <b>ihlal tespiti değildir</b>. Hesaplayıcılar sabit hızlı doğrusal hareket varsayar; raporun SQL işlevleri gerçek yörünge üzerinde çalışır (MobilityDB <code>nearestApproachDistance</code> ile 30 rastgele çiftte fark 0,000 m). Veri: OpenSky Network (27 Haziran 2022 haftalık örnek, Kasım 2026 canlı toplama; canlı kapsama yaklaşık 83 saat). Ham satır, mutlak konum, tam yörünge, çağrı işareti, ICAO24 ve GADM geometrisi bu sayfada yoktur; olay başına yalnızca CPA orta noktasına göre göreli konum parçaları vardır.</div></section>
+<section id="t7"><p>2. ara rapordaki notlar ve bunlara karşılık yapılanlar. Bölüm numaraları final raporunundur.</p><div id="notes"></div></section>
+<section id="t8"><p>Projedeki gerçek ST-SQL'den kısaltılmış parçalar (kimlik içeren sütunlar çıkarıldı). Tamamı depoda.</p><div id="sqlx"></div></section>
 <section id="t1"><div class="row"><label>Veri<select id="q3s"><option value="weekly">2022 haftalık</option><option value="live">2026 canlı</option></select></label><label>Havalimanı<select id="q3i"><option>LTFM</option><option>LTFJ</option></select></label></div><div id="q3p"></div><div id="q3t"></div><h4>EUROCONTROL IFR karşılaştırması (27 Haziran 2022)</h4><div id="eu"></div></section>
 <section id="t2"><p><b>Tüm adaylar tek haritada</b> (3 NM / 245 m, 158 olay; renk CPA uzaklığı, sağ üstte yakınlaştırılmış kesit). Aşağıdaki dağılım grafiğinde bir noktaya tıklayarak olayı seçebilirsiniz.</p><img src="cpa_overview.png" alt="158 aday olay" style="max-width:100%;max-height:640px;display:block;margin:6px 0"><div id="cov"></div><div class="row"><label>Ölçüt<select id="cthr"><option value="H3_V245">3 NM ve 245 m</option><option value="H5_V245">5 NM ve 245 m</option></select></label><span id="ccnt"></span></div><div class="scroll"><table id="ctab"></table></div><div id="cinfo" class="res"></div><div id="cplot"></div></section>
 <section id="t3"><div class="row"><label>Hazır örnek<select id="pre"></select></label></div><div class="row" id="inp"></div><div class="row"><button class="act" id="gocpa">Hesapla</button></div><div id="cres" class="res"></div><div id="cpplot"></div></section>
@@ -47,9 +54,9 @@ select,input,button.act,textarea{font:inherit;padding:5px 8px;border:1px solid #
 </main>
 <script>
 const D=__DATA__,NM=1852,$=i=>document.getElementById(i);
-const tabs=["Giriş","Kalkış ve iniş","CPA olayları","CPA hesaplayıcı","Kalkış/iniş kuralı","Güvenlik ve gürültü","Doğrulama"];
-tabs.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(i);$("nav").appendChild(b)});
-function show(i){[...$("nav").children].forEach((b,j)=>b.classList.toggle("on",i==j));for(let j=0;j<tabs.length;j++)$("t"+j).classList.toggle("on",i==j);if(i==2&&!$("ctab").dataset.k)cthr();document.querySelectorAll("#t"+i+" .js-plotly-plot").forEach(g=>Plotly.Plots.resize(g));window.dispatchEvent(new Event("resize"))}
+const TB=[["Proje","t0"],["Hoca notları","t7"],["ST-SQL","t8"],["Kalkış ve iniş","t1"],["CPA olayları","t2"],["CPA hesaplayıcı","t3"],["Kalkış/iniş kuralı","t4"],["Güvenlik ve gürültü","t5"],["Doğrulama","t6"]];
+TB.forEach(([n],i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(i);$("nav").appendChild(b)});
+function show(i){const id=TB[i][1];[...$("nav").children].forEach((b,j)=>b.classList.toggle("on",i==j));TB.forEach(([,x])=>$(x).classList.toggle("on",x==id));if(id=="t2"&&!$("ctab").dataset.k)cthr();document.querySelectorAll("#"+id+" .js-plotly-plot").forEach(g=>Plotly.Plots.resize(g));window.dispatchEvent(new Event("resize"))}
 const tbl=(t,rows)=>{t=D.tables[t];const f=x=>x==null?"":typeof x=="number"?(Number.isInteger(x)?x:+x.toFixed(3)):x;return"<table><tr>"+t.columns.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+t.rows.filter(rows||(()=>1)).map(r=>"<tr>"+r.map(x=>"<td>"+f(x)+"</td>").join("")+"</tr>").join("")+"</table>"};
 const col=(t,c)=>D.tables[t].columns.indexOf(c);
 function q3(){const s=$("q3s").value,i=$("q3i").value,T=D.tables.peak_hours,a=col("peak_hours","source"),b=col("peak_hours","ident"),h=col("peak_hours","local_hour"),d=col("peak_hours","dep"),r=col("peak_hours","arr");
@@ -99,7 +106,16 @@ function noise(){const s=$("ns").value,h=+$("nh").value,T=D.tables.noise_distric
  Plotly.newPlot("noise",["day","evening","night"].map((k,i)=>({y:R.map(r=>r[c("name")]),x:R.map(r=>r[c(k)]),type:"bar",orientation:"h",name:["Gündüz","Akşam","Gece"][i]})),{barmode:"stack",yaxis:{autorange:"reversed"},height:520,margin:{t:30,l:130},xaxis:{title:"Uçuş"}},{responsive:true})}
 $("ns").onchange=$("nh").onchange=noise;noise();
 $("val").innerHTML=tbl("validation_summary");$("ms").innerHTML=tbl("manual_scores");$("mc").innerHTML=tbl("manual_confusion");$("rs").innerHTML=tbl("rule_sensitivity");
-show(Math.min(6,Math.max(0,parseInt(location.hash.slice(1))||0)));
+(function(){const I=D.info,E=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+$("sum").textContent=I.summary;
+$("flow").innerHTML=I.flow.map(f=>`<div><b>${E(f[0])}</b>${E(f[1])}<br><i>${E(f[2])}</i></div>`).join("");
+$("newl").innerHTML=I.new.map(x=>`<li>${E(x)}</li>`).join("");
+const fu=D.tables.safety_funnel,fc=n=>fu.columns.indexOf(n),w=fu.rows.find(r=>r[fc("source")]=="weekly"),eu=D.tables.eurocontrol_compare,pc=eu.rows.map(r=>r[4]),n=x=>x.toLocaleString("tr-TR");
+const cd=[[n(w[fc("flights_in_box")]),"uçuş parçası (2022, kutu içi)"],[n(w[fc("all_pairs")]),"olası uçak çifti; süzgeçlerle "+n(w[fc("ever_within_5nm")])+" çifte iner"],[D.cpa.filter(e=>e.thr=="H3_V245").length,"aday yakınlaşma (3 NM, 245 m)"],["< 0,0001 m","|=| ile PostGIS CPA farkı (olay penceresi)"],["%"+Math.min(...pc).toFixed(0)+"–"+Math.max(...pc).toFixed(0),"Q3 sayılarının EUROCONTROL IFR sayılarına oranı (havalimanı ve yöne göre)"],["196","elle etiketli kart; SQL kalkış duyarlılığı 0,85, iniş 0,91"]];
+$("cards").innerHTML=cd.map(c=>`<div><b>${c[0]}</b><span>${E(c[1])}</span></div>`).join("");
+$("notes").innerHTML="<table><tr><th>Not</th><th>Yapılan</th><th>Bölüm</th><th>Durum</th></tr>"+I.notes.map(r=>`<tr><td class="l">${E(r[0])}</td><td class="l">${E(r[1])}</td><td>${r[2]}</td><td class="st-${r[3]}">${r[3]}</td></tr>`).join("")+"</table>";
+$("sqlx").innerHTML=I.sql.map(q=>`<h4>${E(q[0])} <small style="font-weight:400;color:#777">(${q[1]})</small></h4><pre class="code">${E(q[2])}</pre>`).join("");})();
+show(Math.min(TB.length-1,Math.max(0,parseInt(location.hash.slice(1))||0)));
 </script></body></html>
 """
 out = ROOT / "docs" / "demo" / "index.html"

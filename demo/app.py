@@ -18,6 +18,7 @@ from plotly.subplots import make_subplots
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import project_info as PI  # noqa: E402
 from core import NM, Aircraft, classify_movement, cpa, cpa_events  # noqa: E402
 
 DATA = json.loads((HERE / "data" / "demo_data.json").read_text(encoding="utf-8"))
@@ -26,24 +27,25 @@ CPA = DATA["cpa"]
 THR_LABEL = {"H3_V245": "3 NM ve 245 m", "H5_V245": "5 NM ve 245 m"}
 
 # ------------------------------------------------------------------ genel bakış
-INTRO = """
-# Hava Trafik Analizi: demo
-İstanbul hava sahasındaki uçak hareketlerinin MobilityDB (ST-SQL) ile analizi. Bu sayfa, raporun sonuçlarını **veritabanı kurmadan** denemek içindir.
+def tr(x):
+    return f"{int(x):,}".replace(",", ".")
 
-| Sekme | Ne yapar |
-|---|---|
-| Kalkış ve iniş | LTFM / LTFJ saatlik kalkış ve iniş sayıları, EUROCONTROL karşılaştırması |
-| CPA olayları | 3 NM / 245 m ve 5 NM / 245 m ölçütüyle bulunan aday yakınlaşmaların tamamı; birini seçince uzaklık-zaman grafiği ve göreli plan görünümü |
-| CPA hesaplayıcı | İki uçak tanımla, en yakın yaklaşma noktasını (CPA) ve aday olay olup olmadığını gör |
-| Kalkış/iniş kuralı | Yükseklik profili gir, SQL kuralının kalkış / iniş kararını gör |
-| Güvenlik ve gürültü | Eşik duyarlılığı, süzgeç hunisi, ilçe bazlı alçak irtifa geçişleri |
-| Doğrulama | Python karşılaştırması, 196 kartlık elle etiket sınaması, eşik çözümlemesi |
-| SQL sandbox | Bu sayfadaki tüm tablolar üzerinde salt okunur `SELECT` |
 
-**Kapsam ve sınırlar.** Aday yakınlaşmalar ADS-B tabanlı adaylardır, ihlal tespiti değildir. Hesaplayıcılar sabit hızlı doğrusal hareket varsayar; raporun
-SQL işlevleri ise gerçek yörünge üzerinde çalışır (MobilityDB `nearestApproachDistance` ile 30 rastgele çiftte fark 0,000 m, `demo/test_core.py`).
-Veri: OpenSky Network (27 Haziran 2022 haftalık örnek, Kasım 2026 canlı toplama). Uçaklar yalnız takma kimlikle görünür; mutlak konum ve ham yörünge yoktur, yalnızca olay başına CPA'ya göre göreli konum parçaları vardır.
-"""
+def project_md():
+    fu = T["safety_funnel"]
+    w = fu[fu.source == "weekly"].iloc[0]
+    eu = T["eurocontrol_compare"]
+    n_cpa = sum(1 for e in CPA if e["thr"] == "H3_V245")
+    flow = "\n".join(f"| {a} | {b} | {c} |" for a, b, c in PI.FLOW)
+    cards = (f"- **{tr(w.flights_in_box)}** uçuş parçası (2022, kutu içi); **{tr(w.all_pairs)}** olası uçak çifti, süzgeçlerle **{tr(w.ever_within_5nm)}** çifte iner\n"
+             f"- **{n_cpa}** aday yakınlaşma (3 NM, 245 m)\n- `|=|` ile PostGIS CPA farkı (olay penceresi): **< 0,0001 m**\n"
+             f"- Q3 sayıları EUROCONTROL IFR sayılarının **%{eu.q3_pct.min():.0f}–{eu.q3_pct.max():.0f}**'i (havalimanı ve yöne göre)\n"
+             "- **196** elle etiketli kart; SQL kalkış duyarlılığı 0,85, iniş 0,91")
+    return (f"# Hava Trafik Analizi: demo\n\n{PI.SUMMARY}\n\n### Sistem baştan sona\n\n| Adım | Ne yapılıyor | Rapor |\n|---|---|---|\n{flow}\n\n"
+            f"### Sayılarla\n\n{cards}\n\n### Finalde eklenen veya yenilenen\n\n" + "\n".join(f"- {x}" for x in PI.NEW_IN_FINAL) +
+            "\n\n> Aday yakınlaşmalar ADS-B tabanlı adaylardır, **ihlal tespiti değildir**. Hesaplayıcılar sabit hızlı doğrusal hareket varsayar; raporun SQL işlevleri gerçek yörünge üzerinde çalışır "
+            "(MobilityDB `nearestApproachDistance` ile 30 rastgele çiftte fark 0,000 m, `demo/test_core.py`). Veri: OpenSky Network (27 Haziran 2022 haftalık örnek, Kasım 2026 canlı toplama; canlı kapsama yaklaşık 83 saat). "
+            "Uçaklar yalnız takma kimlikle görünür; mutlak konum ve ham yörünge yoktur, yalnızca olay başına CPA'ya göre göreli konum parçaları vardır.")
 
 
 def _hour_chart(source, ident):
@@ -217,7 +219,16 @@ def run_sql(q):
 
 def build():
     with gr.Blocks(title="Hava Trafik Analizi demo") as demo:
-        gr.Markdown(INTRO)
+        with gr.Tab("Proje"):
+            gr.Markdown(project_md())
+        with gr.Tab("Hoca notları"):
+            gr.Markdown("2. ara rapordaki notlar ve karşılıkları. Bölüm numaraları final raporunundur.")
+            gr.Dataframe(pd.DataFrame(PI.NOTES, columns=["Not", "Yapılan", "Bölüm", "Durum"]), wrap=True)
+        with gr.Tab("ST-SQL"):
+            gr.Markdown("Projedeki gerçek ST-SQL'den kısaltılmış parçalar (kimlik içeren sütunlar çıkarıldı). Tamamı depoda.")
+            for title, f, code in PI.SQL:
+                gr.Markdown(f"#### {title}  \n`{f}`")
+                gr.Code(code, language="sql", interactive=False)
         with gr.Tab("Kalkış ve iniş"):
             with gr.Row():
                 s = gr.Dropdown([("2022 haftalık örnek", "weekly"), ("2026 canlı veri", "live")], value="weekly", label="Veri")
@@ -261,7 +272,7 @@ def build():
             go_.click(run_cpa, comps + [hn, vm, win], [pf, pt])
             demo.load(load_preset, pre, comps)
         with gr.Tab("Kalkış/iniş kuralı"):
-            gr.Markdown("10 km'lik bölge içindeki örnekler: her satırda `süre_s, alan_kotundan_yükseklik_m`. Basitleştirilmiş kural gösterimi (SQL'deki kuralın yükseklik ve dikey hız koşulları; bölge geometrisi yok). 196 elle etiketli kartta bu basit kural SQL kararıyla 162 kartta uyuşur; 34 farkın tamamı SQL'in "hareket yok" dediği, basit kuralın hareket bulduğu kartlardır (SQL'de yükseklik koşullarına ek koşullar vardır). Kural: yükseklik A'dan küçük, değişim G'den büyük ve 1–50 m/s tırmanma (veya alçalma) evresi.")
+            gr.Markdown("10 km'lik bölge içindeki örnekler: her satırda `süre_s, alan_kotundan_yükseklik_m`. Basitleştirilmiş kural gösterimi (SQL'deki kuralın yükseklik ve dikey hız koşulları; bölge geometrisi yok). 196 elle etiketli kartta bu basit kural SQL kararıyla 162 kartta uyuşur; 34 farkın tamamı SQL'in 'hareket yok' dediği, basit kuralın hareket bulduğu kartlardır (SQL'de yükseklik koşullarına ek koşullar vardır). Kural: yükseklik A'dan küçük, değişim G'den büyük ve 1–50 m/s tırmanma (veya alçalma) evresi.")
             tx = gr.Textbox(lines=8, value="0, 120\n30, 360\n60, 620\n90, 900\n120, 1250", label="Profil")
             with gr.Row():
                 am = gr.Number(value=800, label="A (m)")
