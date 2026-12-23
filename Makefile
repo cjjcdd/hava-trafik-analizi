@@ -35,7 +35,7 @@ figures:
 	set -a; . ./.env; set +a; $(PY) src/viz/analyze.py
 
 
-.PHONY: all reset load sql fetch reference events pairs figures
+.PHONY: all reset load sql fetch reference events pairs figures cpa label-cards label label-score
 
 # ---------------------------------------------------------------- Report 2 (schema r2; never touches public.*)
 CUTOFF := 2026-12-01
@@ -62,6 +62,7 @@ r2-analysis:
 	$(call R2SQL,30_r2_gaps)
 	$(call R2SQL,31_r2_publications)
 	$(call R2SQL,32_r2_qgis_views)
+	$(call R2SQL,36_r2_cpa)
 	$(call R2SQL,33_r2_integrity)
 
 # needs the Report 1 tables (public.FlightsIst, public.FlightsClean)
@@ -98,6 +99,7 @@ timing:
 
 qgis:
 	$(call R2SQL,32_r2_qgis_views)
+	$(call R2SQL,36_r2_cpa)
 	scripts/setup_qgis_access.sh
 	env -u PYTHONPATH QT_QPA_PLATFORM=offscreen /usr/bin/python3 qgis/build_project.py
 
@@ -112,3 +114,19 @@ diagrams:
 	diagrams/build.sh
 
 .PHONY: r2 r2-data r2-analysis q6-compare validate venv-traffic validate-traffic r2-figures timing qgis dashboard animation diagrams
+
+# CPA (closest point of approach): tables, figures and the dashboard section; reads r2.safety_* and r2.flights only
+cpa:
+	$(call R2SQL,36_r2_cpa)
+	$(PY) src/viz/r2_cpa_figs.py
+	$(PY) web/build_dashboard.py
+
+# Manual check of the take-off / landing rule (card interface on http://127.0.0.1:8765)
+label-cards:
+	$(PY) src/analysis/label_cards.py
+	$(TRAFFIC) src/analysis/label_traffic.py
+label:
+	$(PY) src/analysis/label_ui.py
+label-score:
+	$(PY) src/analysis/label_score.py
+	$(PY) src/analysis/label_rule_sensitivity.py

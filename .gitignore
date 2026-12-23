@@ -22,3 +22,8 @@ figures/r2/*.mp4
 results/r2/safety_closest_airspace.csv
 results/r2/safety_example.csv
 results/r2/traffic_events_*.csv
+
+# demo
+.venv-demo/
+__pycache__/
+!demo/data/

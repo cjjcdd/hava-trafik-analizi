@@ -16,10 +16,9 @@ def study_area():
     frame(ax, old.iloc[0], 8000)
     mark_airports(ax)
     basemap(ax); scalebar(ax, 50)
-    w = box().bounds
     ax.legend(handles=[
-        Line2D([], [], color=BLUE, lw=2, label=f"Analiz kutusu (≈{(w[2]-w[0])/1000:.0f} × {(w[3]-w[1])/1000:.0f} km)"),
-        Line2D([], [], color=ORANGE, lw=1.6, label="Yeni tampon: 10 km (EPSG:32635)"),
+        Line2D([], [], color=BLUE, lw=2, label="Analiz kutusu"),
+        Line2D([], [], color=ORANGE, lw=1.6, label="10 km tampon (EPSG:32635)"),
         Line2D([], [], color=GREY, lw=1.2, ls="--", label="1. rapordaki yükleme penceresi: 0,5°")],
         loc="upper left", fontsize=7, framealpha=0.95)
     save(fig, "r2_study_area.png")

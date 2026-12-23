@@ -98,9 +98,11 @@ def basemap(ax, attribution=True):
     ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
 
 
-def scalebar(ax, km=50):
+def scalebar(ax, km=50, right=False):
     x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
     x, y = x0 + 0.05 * (x1 - x0), y0 + 0.07 * (y1 - y0)
+    if right:
+        x = x1 - 0.05 * (x1 - x0) - km * 1000
     ax.plot([x, x + km * 1000], [y, y], color="k", lw=2.5, zorder=9)
     ax.annotate(f"{km} km", (x + km * 500, y), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7, zorder=9)
 

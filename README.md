@@ -2,6 +2,8 @@
 
 Spatio-temporal analysis of ADS-B state vectors over the Istanbul area with [MobilityDB](https://mobilitydb.com) (PostgreSQL + PostGIS) and Python.
 
+**Try it without a database:** open the [online demo](https://cjjcdd.github.io/hava-trafik-analizi/demo/) (static page, GitHub Pages) or run the full Gradio app locally with `python3 -m venv .venv-demo && .venv-demo/bin/pip install -r demo/requirements-demo.txt && .venv-demo/bin/python demo/app.py`. It lists all candidate proximity events (CPA), has a CPA calculator, the take-off / landing rule and the validation tables; see `demo/README.md`.
+
 The repository contains:
 
 - a metric (EPSG:32635) SQL pipeline that cleans OpenSky state vectors and builds one `tgeompoint` trajectory per flight (schema `r2`),
@@ -67,6 +69,8 @@ Figures, validation and the QGIS themes compare the `weekly` and the `live` sour
 | `make animation` | One day of traffic as MP4. |
 | `make diagrams` | TikZ design diagrams. |
 | `make q6-compare` | Q6 on the metric pipeline: crossing pairs, three example pairs, `atMin(a <-> b)` versus `nearestApproachDistance`, figure (needs the first-version tables to find the earlier example pairs). |
+| `make cpa` | CPA tables (`a.trip |=| b.trip` against `nearestApproachDistance`, `atMin` and PostGIS `ST_DistanceCPA`), CPA figures, dashboard section. |
+| `make label-cards`, `make label`, `make label-score` | Manual check of the take-off / landing rule: stratified cards, review interface (keyboard, `http://127.0.0.1:8765`), precision / recall against the manual labels and a threshold sensitivity (`results/r2/manual/`, see `docs/MANUEL_ETIKET.md`). |
 
 `make qgis` creates the database role `hava_qgis` (read-only) and adds one entry to `~/.pg_service.conf` and `~/.pgpass`.
 
@@ -85,6 +89,7 @@ Figures, validation and the QGIS themes compare the `weekly` and the `live` sour
 | `sql/30_r2_gaps.sql` | Data gaps longer than 10 minutes. |
 | `sql/31_r2_publications.sql` | Climb phases (`twAvg`), storage ratio, continuous versus point-based proximity. |
 | `sql/32_r2_qgis_views.sql` | Layers for QGIS. |
+| `sql/36_r2_cpa.sql` | CPA distance and instant per pair and per event with `|=|`, `nearestApproachInstant`, `shortestLine`; 10 s series for the dashboard; QGIS CPA layers. |
 | `sql/33_r2_integrity.sql` | Checks every derived trajectory and geometry against the cleaned points; fails on any violation. |
 | `sql/34_r2_checks.sql`, `src/analysis/eurocontrol_compare.py` | Regression check for repeated departures, stop criterion (book 10.2.2) and comparison with official daily movement counts. |
 | `src/analysis/step_timing.py` | Run time of each analysis step (median of three; scripts run in a rolled-back transaction). |
@@ -97,6 +102,8 @@ Figures, validation and the QGIS themes compare the `weekly` and the `live` sour
 - The noise indicator counts low overflights; it does not model sound levels.
 - Call signs are valid only within a stretch of positions without a gap longer than 10 minutes (`r2.airborne`, `ttextSeqSetGaps`). Without this, step interpolation carries the previous flight's call sign across the ground time, so that some departures are counted twice and others not at all. The first version (schema `public`) still has this behaviour and is kept unchanged for comparison.
 - On part of 20–21 November 2026 live positions were inconsistent with the reported ground speed; affected hours are excluded from the safety and noise analyses.
+- Manual labels (196 cards, one reviewer): the take-off / landing rule has precision 0.99-1.00 and recall 0.85-0.91; the misses are flights observed only partially at low altitude. `traffic` finds all movements but with precision 0.68-0.75. Relaxing the thresholds raises recall in-sample but changes event counts markedly and has not been validated on new labels (`results/r2/manual/rule_sensitivity.csv`, `rule_counts.csv`).
+- `|=|` is the operator form of `nearestApproachDistance`; the independent check is PostGIS `ST_DistanceCPA` (difference below 0.0001 m on event windows). A CPA over a pair's whole lifetime can be smaller than the CPA inside the event window.
 - The Python validation reproduces the same definitions; it checks the computation, not the classification rules.
 - Run times depend on the machine and its load; rows measured under load are marked provisional.
 - **MobilityDB 1.3.0:** `transform()` modifies its input value in place. A `SELECT` that calls it on a stored temporal column can silently change the cached data. Rebuild the instants with PostGIS `ST_Transform` instead (see `src/analysis/bench_timing.py`).

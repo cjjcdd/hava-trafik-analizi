@@ -12,7 +12,7 @@ from pathlib import Path
 from qgis.core import (QgsApplication, QgsProject, QgsVectorLayer, QgsRasterLayer, QgsDataSourceUri,
                        QgsCoordinateReferenceSystem, QgsFillSymbol, QgsLineSymbol, QgsMarkerSymbol,
                        QgsSingleSymbolRenderer, QgsCategorizedSymbolRenderer, QgsRendererCategory,
-                       QgsGraduatedSymbolRenderer, QgsRendererRange, QgsLayerTreeModel, QgsMapThemeCollection,
+                       QgsGraduatedSymbolRenderer, QgsFeatureRequest, QgsRendererRange, QgsLayerTreeModel, QgsMapThemeCollection,
                        QgsMapSettings, QgsMapRendererParallelJob, QgsRectangle, QgsReferencedRectangle,
                        QgsVectorLayerTemporalProperties, QgsDateTimeRange, QgsPalLayerSettings, QgsTextFormat,
                        QgsVectorLayerSimpleLabeling, QgsBookmark, QgsTextBufferSettings, QgsInterval, QgsUnitTypes)
@@ -144,6 +144,20 @@ for src, tag in (("weekly", "27.06.2022"), ("live", "Kasım 2026")):
         categorized(pt, "bolge", [("terminal", marker("31,78,121,255", 2.0, alpha=0.75), "Terminal"),
                                   ("airspace", marker("230,126,34,255", 3.0, alpha=0.9, outline="0,0,0,255"), "Diğer hava sahası")])
 
+g_cpa = tree.addGroup("3b CPA (Closest Point of Approach)")
+for src, tag in (("weekly", "27.06.2022"),):
+    for thr, tl, vis in (("H3_V245", "3 NM / 245 m", True), ("H5_V245", "5 NM / 245 m", False)):
+        sub = f"kaynak = '{src}' AND thr = '{thr}'"
+        tk = add(g_cpa, f"cpat_{src}_{thr}", pg("cpa_tracks", f"Yörüngeler (olay ±2 dk) {tl} — {tag}", f"kaynak = '{src}' AND thr = '{thr}'"), vis)
+        categorized(tk, "rol", [("A", line("31,78,121,255", 0.5), "A uçağı"), ("B", line("230,126,34,255", 0.5), "B uçağı")])
+        lk = add(g_cpa, f"cpal_{src}_{thr}", pg("cpa_links", f"CPA bağlantısı {tl} — {tag}", sub), vis)
+        graduated(lk, "cpa_m", [0, 2500, 3500, 4500, 5600, 9300], lambda c: line(c, 1.0),
+                  ["< 2.500 m", "2.500 – 3.500", "3.500 – 4.500", "4.500 – 5.600", "> 5.600 m"],
+                  ["#4a0012", "#b2182b", "#ef6548", "#fdae6b", "#fdd49e"])      # yakın = koyu
+        # uzak bağlantılar önce, en yakınlar üstte çizilir
+        lk.renderer().setOrderBy(QgsFeatureRequest.OrderBy([QgsFeatureRequest.OrderByClause('"cpa_m"', False)]))
+        lk.renderer().setOrderByEnabled(True)
+
 g_noise = tree.addGroup("4 Gürültü (alçak irtifa)")
 for src, tag in (("weekly", "27.06.2022"), ("live", "Kasım 2026")):
     gl = add(g_noise, f"grid_{src}", pg("noise_grid", f"Maruziyet ızgarası 1 km, < 1000 m — {tag}", f"kaynak = '{src}'"))
@@ -237,6 +251,8 @@ themes = [
     ("09 Isı haritası mekânsal", ["base", "heat_weekly", "airports"], ext, None),
     ("10 Isı haritası 08-09", ["base", "heatst_weekly", "airports"], ext, (dt(2026, 11, 1, 8, 1), dt(2026, 11, 1, 8, 59))),
     ("11 Kalkış koridorları", ["base", "rings", "airports", "flights_weekly", "clu_weekly"], city, None),
+    ("12 CPA: 158 olay (3 NM, 245 m)", ["base", "airports", "cpat_weekly_H3_V245", "cpal_weekly_H3_V245"], city, None),
+    ("13 CPA: LTFM yaklaşma hattı", ["base", "airports", "cpat_weekly_H3_V245", "cpal_weekly_H3_V245"], QgsRectangle(631000, 4535000, 672500, 4565000), None),
 ]
 model = QgsLayerTreeModel(tree)
 for name, keys, extent, trange in themes:

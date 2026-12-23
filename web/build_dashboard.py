@@ -63,6 +63,21 @@ def data():
         to_char(t_min AT TIME ZONE 'Europe/Istanbul','DD.MM HH24:MI:SS') t, round(duration_s)::int dur,
         round((h_min_m/1852)::numeric,2)::float h, round(dz_m)::int dz, round(geoalt_a)::int za, round(geoalt_b)::int zb,
         {ll('pa')} a, {ll('pb')} b FROM r2.safety_events WHERE thr IN ('H5_V245','H3_V245')""")
+    # CPA view (2022 day): one record per candidate event, with a 10 s series of both aircraft
+    ev = q("""SELECT e.id, e.thr, e.area, e.ida, e.idb, to_char(e.t_min AT TIME ZONE 'Europe/Istanbul','HH24:MI:SS') t,
+        extract(epoch FROM e.t_min - e.t_start)::int + 120 AS k_cpa, round(c.cpa_op_m)::int h, round(e.dz_m)::int dz,
+        round(e.duration_s)::int dur, round(e.geoalt_a)::int za, round(e.geoalt_b)::int zb,
+        ST_X(ST_Transform(e.pa,4326)) pax, ST_Y(ST_Transform(e.pa,4326)) pay, ST_X(ST_Transform(e.pb,4326)) pbx, ST_Y(ST_Transform(e.pb,4326)) pby
+        FROM r2.safety_events e JOIN r2.cpa_events c USING (id) WHERE e.source='weekly' AND e.thr IN ('H5_V245','H3_V245')
+        ORDER BY e.thr DESC, c.cpa_op_m""")
+    sr = q("""SELECT e.id, extract(epoch FROM r2.cpa_series.t - (e.t_start - interval '120 seconds'))::int sec, round(r2.cpa_series.ax::numeric,5) ax, round(r2.cpa_series.ay::numeric,5) ay,
+        round(bx::numeric,5) bx, round("by"::numeric,5) "by", round(r2.cpa_series.h_m::numeric) h, round(r2.cpa_series.dz_m::numeric) dz FROM r2.cpa_series JOIN r2.safety_events e USING (id) ORDER BY e.id, r2.cpa_series.t""")
+    ser = {}
+    nz = lambda v: None if v != v else float(v)
+    for r in sr.itertuples():
+        ser.setdefault(int(r.id), []).append([int(r.sec), nz(r.ax), nz(r.ay), nz(r.bx), nz(r.by), nz(r.h), nz(r.dz)])
+    D["cpa"] = [dict(id=int(r.id), thr=r.thr, area=r.area, ida=r.ida, idb=r.idb, t=r.t, kc=int(r.k_cpa), h=int(r.h), dz=int(r.dz),
+                     dur=int(r.dur), za=int(r.za), zb=int(r.zb), pa=[round(r.pax,5), round(r.pay,5)], pb=[round(r.pbx,5), round(r.pby,5)], s=ser.get(int(r.id), [])) for r in ev.itertuples()]
     D["districts"] = rows(f"""SELECT id, name, province, round(area_km2::numeric,1)::float km2,
         ST_AsGeoJSON(ST_Transform(ST_SimplifyPreserveTopology(geom, 150), 4326), 4)::json g FROM r2.districts""")
     D["noise"] = rows("""SELECT source s, h_m::int h, district_id id, flights, dep, arr, day, evening, night,

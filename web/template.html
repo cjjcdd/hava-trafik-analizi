@@ -29,6 +29,12 @@
  table{border-collapse:collapse;font-size:12px;width:100%}
  td,th{border-bottom:1px solid #e5e8e8;padding:3px 8px;text-align:left}
  th{position:sticky;top:0;background:#f4f6f7}
+ #map{position:relative}
+ #cpaBox{display:none;position:absolute;right:10px;bottom:10px;z-index:1000;width:470px;background:#fffffff2;border:1px solid #1f4e79;border-radius:6px;padding:6px 8px;box-shadow:0 2px 8px #0004}
+ #cpaBox h4{margin:0 0 3px;font-size:13px;color:#1f4e79}
+ #cpaList{max-height:190px;overflow:auto;border:1px solid #d5d8dc;border-radius:4px;font-size:11.5px}
+ #cpaList div{padding:2px 6px;cursor:pointer;border-bottom:1px solid #eef0f1;white-space:nowrap}
+ #cpaList div:hover{background:#eaf2f8} #cpaList div.on{background:#1f4e79;color:#fff}
  #clock{font:600 20px ui-monospace,monospace}
 </style>
 </head>
@@ -67,6 +73,13 @@
    <label><input type="checkbox" id="sAir" checked> <span class="sw" style="background:#e67e22"></span>Diğer hava sahası</label>
    <div class="small" id="safeInfo">ADS-B tabanlı adaylardır; ihlal tespiti değildir.</div>
   </fieldset>
+  <fieldset><legend>CPA: en yakın yaklaşma (2022)</legend>
+   <select id="cpaThr"><option value="">Kapalı</option><option value="H3_V245" selected>3 NM ve 245 m</option><option value="H5_V245">5 NM ve 245 m</option></select>
+   <div class="row" style="margin-top:4px"><select id="cpaSort"><option value="h">CPA uzaklığına göre</option><option value="t">Zamana göre</option></select>
+   <button class="act" id="cpaAll" title="Tüm olayları sığdır">Tümü</button></div>
+   <div id="cpaList"></div>
+   <div class="small" id="cpaInfo">Closest Point of Approach (CPA): olay süresi içinde iki uçağın yatay uzaklığının en küçük olduğu an ve konum (|=| operatörü). Listeden veya haritadan bir olay seçince yakınlaştırılır.</div>
+  </fieldset>
   <fieldset><legend>Gürültü: ilçe geçişleri</legend>
    <select id="noise"><option value="">Kapalı</option><option value="1000">Meydan üstü 1.000 m altı</option><option value="2000">Meydan üstü 2.000 m altı</option></select>
    <div class="small">Renk: gözlem saati başına uçuş. Tıklayınca gündüz/akşam/gece.</div>
@@ -79,7 +92,7 @@
    <select id="clu"><option value="">Kapalı</option><option value="DEP">Kalkış</option><option value="ARR">İniş</option></select>
   </fieldset>
  </div>
- <div id="map"></div>
+ <div id="map"><div id="cpaBox"><h4 id="cpaTitle"></h4><div id="cpaPlot" style="height:210px"></div><div class="row"><input type="range" id="cpaT" min="0" max="1" value="0"><span class="small" id="cpaNow" style="white-space:nowrap;min-width:150px"></span></div></div></div>
 </div>
 <div id="charts">
  <div class="grid">
@@ -97,7 +110,7 @@ const map = L.map('map', {preferCanvas: true}).setView([41.05, 28.95], 9);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
   {attribution: 'Altlık © Esri · Uçuş verisi: OpenSky Network', maxZoom: 16}).addTo(map);
 const G = {};
-['noise','heat','flights','gaps','removed','clusters','safety','anim','ref'].forEach(k => G[k] = L.layerGroup().addTo(map));
+['noise','heat','flights','gaps','removed','clusters','safety','cpa','anim','ref'].forEach(k => G[k] = L.layerGroup().addTo(map));
 L.polygon(D.area.box.coordinates[0].map(flip), {color:'#1f4e79', weight:2, fill:false, interactive:false}).addTo(G.ref);
 L.polygon(D.area.buf.coordinates[0].map(flip), {color:'#e67e22', weight:1.5, dashArray:'6 5', fill:false, interactive:false}).addTo(G.ref);
 D.airports.forEach(a => L.circleMarker(flip(a.g.coordinates), {radius:6, color:'#000', fillColor:'#000', fillOpacity:1})
@@ -197,7 +210,70 @@ function drawClusters() {
     {radius:4, color: c.c < 0 ? '#888' : pal[c.c % 9], fillOpacity: c.c < 0 ? 0.3 : 0.8, weight:1})
     .bindTooltip(`${c.ident} ${c.c < 0 ? 'gürültü' : 'küme ' + c.c}`).addTo(G.clusters));
 }
-function all() { drawAnim(); drawFlights(); drawHeat(); drawSafety(); drawNoise(); drawClean(); drawClusters(); }
+/* CPA: closest point of approach of the candidate pairs (2022 day) */
+const CA = '#1f4e79', CB = '#e67e22';
+let cpaSel = null, cpaLayers = {}, cpaCur = null;
+const cpaEv = () => D.cpa.filter(e => e.thr === $('cpaThr').value);
+const fmtKm = m => (m / 1000).toFixed(2).replace('.', ',') + ' km';
+function cpaTrack(e, k) { return e.s.filter(r => r[k] != null && r[k + 1] != null).map(r => [r[k + 1], r[k]]); }
+function clearCpaMarks() { ['cpaA', 'cpaB', 'cpaFix'].forEach(n => { if (window[n]) { map.removeLayer(window[n]); window[n] = null; } }); }
+function drawCpa() {
+  clearCpaMarks(); G.cpa.clearLayers(); cpaLayers = {}; cpaSel = null; $('cpaBox').style.display = 'none';
+  const thr = $('cpaThr').value; if (!thr) { $('cpaList').innerHTML = ''; return; }
+  if (src() !== 'weekly') { $('cpaInfo').textContent = 'CPA görünümü 2022 verisi içindir.'; return; }
+  const ev = cpaEv().slice().sort($('cpaSort').value === 't' ? (x, y) => x.t.localeCompare(y.t) : (x, y) => x.h - y.h);
+  $('cpaList').innerHTML = ev.map(e => `<div data-id="${e.id}">${e.ida}–${e.idb} · CPA ${fmtKm(e.h)} · ${e.dz} m · ${e.t}</div>`).join('');
+  $('cpaList').querySelectorAll('div').forEach(d => d.onclick = () => selCpa(+d.dataset.id, true));
+  ev.forEach(e => {
+    const ta = L.polyline(cpaTrack(e, 1), {color: CA, weight: 1.3, opacity: 0.55}), tb = L.polyline(cpaTrack(e, 3), {color: CB, weight: 1.3, opacity: 0.55});
+    const ln = L.polyline([[e.pa[1], e.pa[0]], [e.pb[1], e.pb[0]]], {color: '#c0392b', weight: 2.5});
+    const mk = L.circleMarker([(e.pa[1] + e.pb[1]) / 2, (e.pa[0] + e.pb[0]) / 2], {radius: 4, color: '#c0392b', fillColor: '#c0392b', fillOpacity: 1, weight: 1});
+    [ta, tb, ln, mk].forEach(l => { l.on('click', () => selCpa(e.id, true)); l.addTo(G.cpa); });
+    cpaLayers[e.id] = [ta, tb, ln, mk];
+  });
+  $('cpaInfo').textContent = `${ev.length} olay · mavi: A, turuncu: B (olay ±2 dk), kırmızı: CPA bağlantısı. Aday olaylardır; ihlal tespiti değildir.`;
+  fitCpaAll();
+}
+function fitCpaAll() { const ev = cpaEv(); if (!ev.length) return;
+  map.fitBounds(L.latLngBounds(ev.flatMap(e => [[e.pa[1], e.pa[0]], [e.pb[1], e.pb[0]]])).pad(0.08)); }
+function selCpa(id, zoom) {
+  const e = D.cpa.find(x => x.id === id); if (!e) return; cpaCur = e;
+  Object.entries(cpaLayers).forEach(([i, ls]) => { const on = +i === id;
+    ls[0].setStyle({weight: on ? 3.5 : 1, opacity: on ? 1 : 0.05}); ls[1].setStyle({weight: on ? 3.5 : 1, opacity: on ? 1 : 0.05});
+    ls[2].setStyle({weight: on ? 4 : 1.5, opacity: on ? 1 : 0.08}); ls[3].setStyle({opacity: on ? 1 : 0.1, fillOpacity: on ? 1 : 0.1});
+    if (on) ls.forEach(l => l.bringToFront()); });
+  clearCpaMarks();
+  window.cpaFix = L.layerGroup([
+    L.circleMarker([e.pa[1], e.pa[0]], {radius: 8, color: CA, weight: 3, fill: false}).bindTooltip(`${e.ida} (A)`, {permanent: true, direction: e.pa[0] >= e.pb[0] ? 'right' : 'left'}),
+    L.circleMarker([e.pb[1], e.pb[0]], {radius: 8, color: CB, weight: 3, fill: false}).bindTooltip(`${e.idb} (B)`, {permanent: true, direction: e.pa[0] >= e.pb[0] ? 'left' : 'right'})]).addTo(map);
+  $('cpaList').querySelectorAll('div').forEach(d => { d.classList.toggle('on', +d.dataset.id === id); if (+d.dataset.id === id) d.scrollIntoView({block: 'nearest'}); });
+  if (zoom) { const pts = cpaTrack(e, 1).concat(cpaTrack(e, 3)); map.fitBounds(L.latLngBounds([[e.pa[1], e.pa[0]], [e.pb[1], e.pb[0]]]).pad(3), {maxZoom: 12}); }
+  const thrM = e.thr === 'H3_V245' ? 5560 : 9260;
+  $('cpaBox').style.display = 'block';
+  $('cpaTitle').textContent = `${e.ida} (A) – ${e.idb} (B) · CPA ${fmtKm(e.h)} · düşey ${e.dz} m · ${e.t} · ${e.dur} s`;
+  const x = e.s.map(r => r[0] - e.kc);
+  Plotly.newPlot('cpaPlot', [
+    {x, y: e.s.map(r => r[5]), name: 'Yatay uzaklık (m)', line: {color: '#c0392b'}},
+    {x, y: e.s.map(r => r[6]), name: 'Düşey fark (m)', yaxis: 'y2', line: {color: '#566573', dash: 'dot'}}],
+    {margin: {t: 6, r: 45, b: 34, l: 48}, height: 210, showlegend: true, legend: {orientation: 'h', y: 1.18, font: {size: 10}},
+     xaxis: {title: 'CPA anına göre süre (s)', zeroline: false}, yaxis: {title: 'm', rangemode: 'tozero'},
+     yaxis2: {overlaying: 'y', side: 'right', rangemode: 'tozero', title: 'm'},
+     shapes: [{type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: {color: '#c0392b', width: 1, dash: 'dash'}},
+              {type: 'line', xref: 'paper', x0: 0, x1: 1, y0: thrM, y1: thrM, line: {color: '#c0392b', width: 1, dash: 'dot'}},
+              {type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 245, y1: 245, yref: 'y2', line: {color: '#566573', width: 1, dash: 'dot'}}]},
+    {responsive: true, displayModeBar: false});
+  $('cpaT').max = e.s.length - 1; $('cpaT').value = e.s.reduce((b, r, i) => Math.abs(r[0] - e.kc) < Math.abs(e.s[b][0] - e.kc) ? i : b, 0); cpaNow();
+}
+function cpaNow() {
+  const e = cpaCur; if (!e) return; const r = e.s[+$('cpaT').value]; if (!r) return;
+  ['cpaA', 'cpaB'].forEach(n => { if (window[n]) { map.removeLayer(window[n]); window[n] = null; } });
+  if (r[1] != null) window.cpaA = L.circleMarker([r[2], r[1]], {radius: 7, color: '#fff', weight: 2, fillColor: CA, fillOpacity: 1}).addTo(map);
+  if (r[3] != null) window.cpaB = L.circleMarker([r[4], r[3]], {radius: 7, color: '#fff', weight: 2, fillColor: CB, fillOpacity: 1}).addTo(map);
+  const dt = r[0] - e.kc; $('cpaNow').textContent = `t = ${dt >= 0 ? '+' : ''}${dt} s · ${r[5] == null ? '—' : fmtKm(r[5])} · ${r[6] == null ? '—' : Math.round(r[6])} m`;
+}
+$('cpaT').oninput = cpaNow;
+$('cpaThr').onchange = drawCpa; $('cpaSort').onchange = drawCpa; $('cpaAll').onclick = fitCpaAll;
+function all() { drawAnim(); drawFlights(); drawHeat(); drawSafety(); drawCpa(); drawNoise(); drawClean(); drawClusters(); }
 $('time').oninput = drawAnim; $('lAnim').onchange = drawAnim;
 $('lFlights').onchange = drawFlights; $('airline').onchange = () => { $('lFlights').checked = true; drawFlights(); };
 $('heatMode').onchange = drawHeat; $('hour').oninput = () => { $('heatMode').value = 't'; drawHeat(); };
@@ -245,7 +321,8 @@ $('tabMap').onclick = () => tab(false); $('tabCharts').onclick = () => tab(true)
 /* optional start state from the URL, e.g. #src=live&thr=H5_V245&tab=charts */
 const opt = new URLSearchParams(location.hash.slice(1));
 for (const [k, v] of opt) { const el = $(k); if (!el) continue; if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; }
-all(); if (opt.get('tab') === 'charts') tab(true);
+all(); if (opt.get('cpaSel')) { selCpa(+opt.get('cpaSel'), true); if (opt.get('cpaT')) { $('cpaT').value = opt.get('cpaT'); cpaNow(); } }
+if (opt.get('tab') === 'charts') tab(true);
 </script>
 </body>
 </html>
