@@ -117,7 +117,7 @@ def cpa_event(eid):
     info = (f"**Olay {e['id']}** ({THR_LABEL[e['thr']]}, {e['area']}): {e['a']} ve {e['b']}, yerel saat {e['t']}. "
             f"CPA uzaklığı **{e['cpa_m']} m** ({e['cpa_m']/NM:.2f} NM), CPA anında düşey fark **{e['dz_m']} m**, olay süresi {e['dur_s']} s, "
             f"irtifalar {e['za']} / {e['zb']} m. Bu bir ihlal değil, aday olaydır.\n\n"
-            "*CPA, mavi gölgeli olay penceresi içinde hesaplanır (olay penceresi: iki eşiğin birlikte sağlandığı dönem); pencere dışında uzaklık daha küçük olabilir.*")
+            "*CPA, mavi gölgeli olay penceresi içinde hesaplanmıştır (iki eşiğin birlikte sağlandığı dönem). Pencere dışında uzaklık daha küçük olabilmektedir.*")
     return f, info
 
 
@@ -156,11 +156,11 @@ def run_cpa(ax, ay, az, av, ah, avz, bx, by, bz, bv, bh, bvz, h_nm, v_m, win):
     f.update_yaxes(scaleanchor="x2", title_text="kuzey (m)", row=1, col=2)
     f.update_layout(height=460, margin=dict(t=50), legend=dict(orientation="h", y=-0.2))
     if r["is_event"]:
-        verdict = f"**Aday olay.** Her iki ölçüt {r['t_start']}–{r['t_end']} s arasında birlikte sağlanır (süre {r['duration_s']} s)."
+        verdict = f"**Aday olay.** Her iki ölçüt {r['t_start']}–{r['t_end']} s arasında birlikte sağlanmaktadır (süre {r['duration_s']} s)."
     elif r["horizontal_only"]:
-        verdict = "**Aday olay değil.** Yatay ölçüt sağlanıyor ama düşey ayrım yeterli: yalnız yatay yakınlık çatışma anlamına gelmez."
+        verdict = "**Aday olay değil.** Yatay ölçüt sağlanmaktadır, ancak düşey ayrım yeterlidir. Yalnızca yatay yakınlık çatışma çıkarımı için yeterli değildir."
     else:
-        verdict = "**Aday olay değil.** Yatay uzaklık eşiğin altına inmiyor."
+        verdict = "**Aday olay değil.** Yatay uzaklık eşiğin altına inmemektedir."
     return f, (f"CPA anı **{r['t_cpa']:.0f} s**, yatay uzaklık **{r['cpa_h_m']:.0f} m** ({r['cpa_h_m']/NM:.2f} NM), CPA anında düşey fark **{r['dz_at_cpa_m']:.0f} m**.\n\n{verdict}")
 
 

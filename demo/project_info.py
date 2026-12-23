@@ -2,45 +2,45 @@
 Section numbers refer to the final report (UK_Final.pdf)."""
 
 SUMMARY = ("OpenSky ADS-B durum vektörleri, İstanbul analiz kutusunda (40,3–41,9 °K, 27,5–30,5 °D) MobilityDB'ye zamansal yörünge "
-           "(tgeompoint, EPSG:32635) olarak yüklendi. Kalkış ve iniş, havayolu payları, ısı haritaları, aday yakınlaşmalar (CPA), "
-           "ilçe bazlı alçak irtifa geçişleri ve rota kümeleri ST-SQL ile çıkarıldı. Sonuçlar bağımsız bir Python hesabıyla, EUROCONTROL "
-           "sayılarıyla ve 196 uçuşluk elle etiketli bir örneklemle sınandı.")
+           "(tgeompoint, EPSG:32635) olarak yüklenmiştir. Kalkış ve iniş, havayolu payları, ısı haritaları, aday yakınlaşmalar (CPA), "
+           "ilçe bazlı alçak irtifa geçişleri ve rota kümeleri ST-SQL ile çıkarılmıştır. Sonuçlar, bağımsız bir Python hesabıyla, EUROCONTROL "
+           "sayılarıyla ve 196 uçuşluk elle etiketli bir örneklemle sınanmıştır.")
 
 # (title, what happens, where)
 FLOW = [
-    ("1. Toplama", "OpenSky REST: 2022 haftalık örnek dosyası ve Kasım 2026 canlı toplayıcı (30 s örnekleme)", "Bölüm 3.1.3"),
-    ("2. Temizlik", "Kural başına sayımlı süzgeç; silinen satırlar nedeniyle birlikte saklanır", "Bölüm 3.1.4"),
-    ("3. Yörünge", "Uçuş parçası başına bir tgeompoint; 10 dk'yı aşan boşlukta parça ayrılır", "Bölüm 3.1.5"),
-    ("4. Analizler", "Kalkış/iniş, havayolu, ısı, yakınlaşma (CPA), gürültü, kümeleme, anomali", "Bölüm 4.2"),
-    ("5. Doğrulama", "Bağımsız Python, traffic, EUROCONTROL, 196 kart elle etiket", "Bölüm 4.3"),
-    ("6. Arayüzler", "HTML pano, QGIS projesi, bu demo", "Bölüm 3.3"),
+    ("1. Toplama", "2022 haftalık örnek dosyası ve Kasım 2026 canlı veri, OpenSky REST arayüzünden alınmaktadır (30 s örnekleme).", "Bölüm 3.1.3"),
+    ("2. Temizlik", "Veri kurallarla süzülmekte, silinen satırlar ise nedenleriyle birlikte saklanmaktadır.", "Bölüm 3.1.4"),
+    ("3. Yörünge", "Her uçuş parçası için bir tgeompoint oluşturulmakta, 10 dakikayı aşan boşluklarda parça ayrılmaktadır.", "Bölüm 3.1.5"),
+    ("4. Analizler", "Kalkış ve iniş, havayolu payı, ısı, yakınlaşma (CPA), gürültü, kümeleme ve anomali analizleri ST-SQL ile yapılmaktadır.", "Bölüm 4.2"),
+    ("5. Doğrulama", "Sonuçlar bağımsız bir Python hesabıyla, traffic kütüphanesiyle, EUROCONTROL sayılarıyla ve 196 elle etiketli kartla karşılaştırılmaktadır.", "Bölüm 4.3"),
+    ("6. Arayüzler", "Sonuçlar HTML pano, QGIS projesi ve bu demo ile incelenebilmektedir.", "Bölüm 3.3"),
 ]
 
 NEW_IN_FINAL = [
-    "CPA: Closest Point of Approach terimi; |=| operatörü ile atMin, nearestApproachDistance ve PostGIS ST_DistanceCPA karşılaştırması (4.2.10)",
-    "158 aday olayın tamamı panoda ve QGIS projesinde; seçince yakınlaştırma, uzaklık ve düşey fark grafiği (3.3, 4.2.9)",
-    "Bölütleme, 'kayıt dışı kalma analizi' olarak yeniden yazıldı (3.1.5)",
-    "196 uçuşluk elle etiketli doğrulama, kesinlik/duyarlılık, eşik duyarlılığı ve traffic karşılaştırması (4.3.4)",
-    "2. ara rapordaki 15 notun uygulanması",
+    "CPA (Closest Point of Approach) terimi kullanılmış, |=| operatörü atMin, nearestApproachDistance ve PostGIS ST_DistanceCPA ile karşılaştırılmıştır (4.2.10)",
+    "158 aday olayın tamamı panoda ve QGIS projesinde gösterilmekte, seçilen olaya yakınlaşılabilmekte, uzaklık ve düşey fark grafiği sunulmaktadır (3.3, 4.2.9)",
+    "Bölütleme, kayıt dışı kalma analizi olarak yeniden yazılmıştır (3.1.5)",
+    "196 uçuşluk elle etiketli doğrulama, kesinlik ve duyarlılık değerleri, eşik duyarlılığı ve traffic karşılaştırması eklenmiştir (4.3.4)",
+    "2. ara rapordaki 15 notun karşılığı uygulanmıştır",
 ]
 
 # (advisor note, what was done, report section, status)
 NOTES = [
-    ("Closest Point of Approach (CPA) terimi kullanılmalı", "Kısaltmalara, Girişe ve ilgili bölümlere eklendi", "4.2.9", "yapıldı"),
-    ("CPA için |=| operatörü incelenmeli, çıktılar karşılaştırılmalı", "Operatör; PostGIS ST_DistanceCPA ve atMin ile 5.412 çiftte ve olaylarda karşılaştırıldı (olay penceresinde fark < 0,0001 m)", "4.2.10", "yapıldı"),
-    ("CPA sonuçları arayüzde, tüm adaylar büyük ölçekte; birine yakınlaşılabilmeli", "HTML pano ve QGIS projesine CPA katmanı, olay listesi, yakınlaştırma; bu demoda aynı seçim", "3.3", "yapıldı"),
-    ("Bölütlemeye gerek yok; kayıt dışı kalma analizi olarak raporlanabilir", "Bölüm yeniden yazıldı, bölütleme tablosu çıkarıldı; 10 dk kuralı korundu (neden: çağrı işareti tek başına ayırmıyor)", "3.1.5", "yapıldı"),
-    ("Koordinat sistemi tablosu ve şekli gereksiz", "Çıkarıldı; yalnızca seçim gerekçesi bırakıldı", "3.1.2", "yapıldı"),
-    ("Koordinat sırası (x, y) olmalı", "Boylam, enlem sırası kullanıldı", "1.1", "yapıldı"),
-    ("Gün ve saat bazlı trend, hafta içi ve hafta sonu", "Saatlik trend var; hafta içi/sonu karşılaştırması için yeterli veri yok (tek hafta, canlı veri ~83 saat)", "4.2.3", "kısmen"),
-    ("ARI kısaca, küçük bir örnekle açıklanmalı", "Örnek eklendi, formül verilmedi", "2.1.3", "yapıldı"),
-    ("Toplayıcı yanıtları neden diske yazılıyor", "Gerekçe eklendi", "3.2.2", "yapıldı"),
-    ("Kapsama tanımı, konum–hız tutarsızlığı ölçümü, haftalık dosyaların kaldırılması", "Örnekle açıklandı, ölçüm tanımlandı; kaldırılma nedeni belirlenemedi", "3.1.3", "kısmen"),
-    ("Temizlik kuralları 6 ve 7'nin SQL'i", "Eklendi", "3.1.4", "yapıldı"),
-    ("flights tablosundan örnek satırlar", "Tablo eklendi", "3.1.5", "yapıldı"),
-    ("Kullanım diyagramında toplayıcı ve OpenSky tek aktör", "Toplayıcı sistem bileşeni olarak bırakıldı", "3.2.2", "uygulanmadı"),
-    ("Pano ve QGIS şekilleri açıklanmalı; yakınlaşan uçaklar belli olmalı", "Şekiller yenilendi ve açıklandı", "3.3", "yapıldı"),
-    ("Ortanca (medyan) başta tanımlanmalı, nedeni yazılmalı", "Giriş bölümüne eklendi", "1.1", "yapıldı"),
+    ('Closest Point of Approach (CPA) terimi kullanılmalı', 'Kısaltmalar tablosuna, Girişe ve ilgili bölümlere eklenmiştir', '4.2.9', 'yapıldı'),
+    ('CPA için |=| operatörü incelenmeli, çıktılar karşılaştırılmalı', "Operatör, PostGIS ST_DistanceCPA ve atMin ile 5.412 çiftte ve olaylarda karşılaştırılmıştır. Olay penceresinde fark 0,0001 m'nin altındadır", '4.2.10', 'yapıldı'),
+    ('CPA sonuçları arayüzde, tüm adaylar büyük ölçekte; birine yakınlaşılabilmeli', 'HTML pano ve QGIS projesine CPA katmanı, olay listesi ve yakınlaştırma eklenmiştir. Aynı seçim bu demoda da yapılabilmektedir', '3.3', 'yapıldı'),
+    ('Bölütlemeye gerek yok; kayıt dışı kalma analizi olarak raporlanabilir', 'Bölüm yeniden yazılmış ve bölütleme tablosu çıkarılmıştır. Ancak 10 dakikalık kural korunmuştur, çünkü çağrı işareti tek başına parçaları ayırmamaktadır', '3.1.5', 'yapıldı'),
+    ('Koordinat sistemi tablosu ve şekli gereksiz', 'Çıkarılmış, yalnızca seçim gerekçesi bırakılmıştır', '3.1.2', 'yapıldı'),
+    ('Koordinat sırası (x, y) olmalı', 'Boylam, enlem sırası kullanılmıştır', '1.1', 'yapıldı'),
+    ('Gün ve saat bazlı trend, hafta içi ve hafta sonu', 'Saatlik trend sunulmuştur. Ancak hafta içi ve hafta sonu karşılaştırması için yeterli veri bulunmamaktadır (haftalık veri tek hafta, canlı verinin etkin kapsaması yaklaşık 83 saattir)', '4.2.3', 'kısmen'),
+    ('ARI kısaca, küçük bir örnekle açıklanmalı', 'Küçük bir örnek eklenmiş, formül verilmemiştir', '2.1.3', 'yapıldı'),
+    ('Toplayıcı yanıtları neden diske yazılıyor', 'Gerekçe eklenmiştir', '3.2.2', 'yapıldı'),
+    ('Kapsama tanımı, konum–hız tutarsızlığı ölçümü, haftalık dosyaların kaldırılması', 'Kapsama örnekle açıklanmış ve ölçüm tanımlanmıştır. Ancak haftalık dosyaların kaldırılma nedeni belirlenememiştir', '3.1.3', 'kısmen'),
+    ("Temizlik kuralları 6 ve 7'nin SQL'i", 'Eklenmiştir', '3.1.4', 'yapıldı'),
+    ('flights tablosundan örnek satırlar', 'Tablo eklenmiştir', '3.1.5', 'yapıldı'),
+    ('Kullanım diyagramında toplayıcı ve OpenSky tek aktör', 'Toplayıcı, sistem bileşeni olarak bırakılmıştır', '3.2.2', 'uygulanmadı'),
+    ('Pano ve QGIS şekilleri açıklanmalı; yakınlaşan uçaklar belli olmalı', 'Şekiller yenilenmiş ve açıklanmıştır', '3.3', 'yapıldı'),
+    ('Ortanca (medyan) başta tanımlanmalı, nedeni yazılmalı', 'Giriş bölümüne eklenmiştir', '1.1', 'yapıldı'),
 ]
 
 # (title, file, code) real excerpts from the project SQL (no identifiers)

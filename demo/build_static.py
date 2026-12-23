@@ -17,8 +17,8 @@ payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<
 
 SITE = Path(__file__).resolve().parent / "site"
 HTML = ("<!doctype html><html lang=\"tr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-        "<title>Hava Trafik Analizi: İstanbul hava sahasında aday yakınlaşmalar</title>"
-        "<link rel=\"icon\" href=\"data:,\"><meta name=\"description\" content=\"MobilityDB ve ST-SQL ile İstanbul hava sahasında 158 aday yakınlaşma. Tarayıcıda deneyin.\">"
+        "<title>Hava Trafik Analizi: MobilityDB ile İstanbul Hava Sahasında Zaman-Uzamsal Sorgulama</title>"
+        "<link rel=\"icon\" href=\"data:,\"><meta name=\"description\" content=\"MobilityDB ve ST-SQL ile İstanbul hava sahasında zaman-uzamsal sorgulama, görselleştirme ve güvenlik/gürültü analizi: etkileşimli demo.\">"
         "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>"
         "<link href=\"https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">"
         "<script src=\"https://cdn.plot.ly/plotly-2.35.2.min.js\"></script><style>" + (SITE / "style.css").read_text(encoding="utf-8") + "</style></head><body>"
