@@ -2,7 +2,7 @@
 
 Spatio-temporal analysis of ADS-B state vectors over the Istanbul area with [MobilityDB](https://mobilitydb.com) (PostgreSQL + PostGIS) and Python.
 
-**Try it without a database:** open the [online demo](https://cjjcdd.github.io/hava-trafik-analizi/demo/) (static page, GitHub Pages) or run the full Gradio app locally with `python3 -m venv .venv-demo && .venv-demo/bin/pip install -r demo/requirements-demo.txt && .venv-demo/bin/python demo/app.py`. It lists all candidate proximity events (CPA), has a CPA calculator, the take-off / landing rule and the validation tables; see `demo/README.md`.
+**Try the demo:** [online demo](https://cjjcdd.github.io/hava-trafik-analizi/demo/) or run the full Gradio app locally with `python3 -m venv .venv-demo && .venv-demo/bin/pip install -r demo/requirements-demo.txt && .venv-demo/bin/python demo/app.py`. It lists all candidate proximity events (CPA), has a CPA calculator, the take-off / landing rule and the validation tables; see `demo/README.md`.
 
 The repository contains:
 
