@@ -27,7 +27,8 @@ h3{font:500 18px "Google Sans",Roboto,sans-serif;margin:0 0 6px}
 .stat{background:var(--surface);border-radius:var(--r);padding:20px 22px}.stat b{display:block;font:400 30px/1.1 "Google Sans Display","Google Sans",Roboto,sans-serif;color:var(--blue);margin-bottom:6px}.stat span{font-size:14px;color:var(--ink2)}
 .stat:nth-child(2) b{color:var(--red)}.stat:nth-child(3) b{color:#b06000}.stat:nth-child(4) b{color:var(--green)}
 .watch{display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start}@media(max-width:920px){.watch{grid-template-columns:1fr}}
-.watch .vcard{border-radius:20px}.chapters{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.watch .vcard{border-radius:20px}.langs{display:flex;gap:8px;margin:0 0 16px}.langs button{all:unset;cursor:pointer;padding:8px 18px;border-radius:999px;border:1px solid #dadce0;font-size:14px;font-weight:500;color:var(--ink)}.langs button.on{background:var(--blue);border-color:var(--blue);color:#fff}.langs button:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+.chapters{display:flex;flex-direction:column;gap:2px;overflow:auto}
 .chapters button{all:unset;cursor:pointer;display:flex;gap:14px;padding:10px 14px;border-radius:12px;font-size:15px;color:var(--ink)}.chapters button:hover{background:var(--surface)}.chapters button.on{background:var(--blue-l);color:var(--blue-d)}.chapters time{font:500 13px "Roboto Mono",monospace;color:var(--ink2);min-width:42px;padding-top:2px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@media(max-width:900px){.steps{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .step{border:1px solid var(--line);border-radius:var(--r);padding:22px}.step .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:500 16px "Google Sans",Roboto,sans-serif;margin-bottom:14px}
@@ -65,8 +66,9 @@ footer{border-top:1px solid var(--line);padding:32px 24px;color:var(--ink2);font
 <div class="stats" id="stats" aria-label="Sayılarla"></div>
 
 <section id="video" aria-labelledby="h-video"><p class="eyebrow">Video</p><h2 id="h-video">Sistem videosu</h2>
-<p class="sub">Veri toplamadan arayüzlere kadar bütün adımlar, çalışan sistem üzerinde gösterilmiştir. Sağdaki listeden istenilen bölüme geçilebilir.</p>
-<div class="watch"><div class="vcard"><video id="main-video" controls preload="metadata" poster="media/poster.jpg"><source src="media/hava-trafik-analizi.mp4" type="video/mp4">Tarayıcınız video oynatmayı desteklemiyor.</video></div><div class="chapters" id="chapters" role="list" aria-label="Video bölümleri"></div></div></section>
+<p class="sub">Veri toplamadan arayüzlere kadar bütün adımlar, çalışan sistem üzerinde gösterilmiştir. Video, ders için İngilizce hazırlanmıştır; Türkçe sürümü de aşağıdan seçilebilir. Sağdaki listeden istenilen bölüme geçilebilir.</p>
+<div class="langs" id="langs" role="group" aria-label="Video dili"><button type="button" data-l="en" class="on" aria-pressed="true">English</button><button type="button" data-l="tr" aria-pressed="false">Türkçe</button></div>
+<div class="watch"><div class="vcard"><video id="main-video" controls preload="metadata" poster="media/poster-en.jpg"><source src="media/hava-trafik-analizi-en.mp4" type="video/mp4">Tarayıcınız video oynatmayı desteklemiyor.</video></div><div class="chapters" id="chapters" role="list" aria-label="Video bölümleri"></div></div></section>
 
 <section id="nasil" aria-labelledby="h-nasil"><p class="eyebrow">Nasıl çalışıyor</p><h2 id="h-nasil">Sistemin adımları</h2><p class="sub" id="sum"></p><div class="steps" id="flow"></div></section>
 
@@ -161,9 +163,14 @@ const st=[[D.cpa.filter(e=>e.thr=="H3_V245").length,"aday yakınlaşma (3 NM, 24
 $("stats").innerHTML=st.map(c=>`<div class="stat"><b>${c[0]}</b><span>${E(c[1])}</span></div>`).join("");
 $("notes").innerHTML="<table><tr><th>Not</th><th>Yapılan</th><th>Bölüm</th><th>Durum</th></tr>"+I.notes.map(r=>`<tr><td class="l">${E(r[0])}</td><td class="l">${E(r[1])}</td><td>${r[2]}</td><td class="st-${r[3]}">${r[3]}</td></tr>`).join("")+"</table>";
 $("sqlx").innerHTML=I.sql.map(q=>`<h4>${E(q[0])} <small style="font-weight:400;color:#5f6368">(${q[1]})</small></h4><pre class="code">${E(q[2])}</pre>`).join("");
-const CH=[[0,"Giriş"],[12,"Sistem"],[28,"Çalışan sistem"],[43,"158 aday yakınlaşma"],[66,"Örnek olay ve |=| operatörü"],[89,"QGIS, gürültü, ısı haritaları"],[111,"Kümeleme ve kayıt dışı kalma"],[126,"Self-join iyileştirmesi"],[132,"EUROCONTROL ve Python doğrulaması"],[149,"Elle doğrulama"]],V=$("main-video"),mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
-$("chapters").innerHTML=CH.map(c=>`<button type="button" data-t="${c[0]}" role="listitem"><time>${mm(c[0])}</time>${E(c[1])}</button>`).join("");
-[...$("chapters").children].forEach(b=>b.onclick=()=>{V.currentTime=+b.dataset.t;V.play()});
+const VID={en:{src:"media/hava-trafik-analizi-en.mp4",poster:"media/poster-en.jpg",ch:[[0,"Intro"],[11,"Solution"],[29,"Running system"],[44,"CPA: candidate events"],[56,"CPA: zoom on one event"],[67,"CPA: |=| operator"],[83,"QGIS maps"],[111,"Self-join speed-up"],[120,"Validation"],[153,"Closing"]]},
+ tr:{src:"media/hava-trafik-analizi.mp4",poster:"media/poster.jpg",ch:[[0,"Giriş"],[12,"Sistem"],[28,"Çalışan sistem"],[43,"158 aday yakınlaşma"],[66,"Örnek olay ve |=| operatörü"],[89,"QGIS, gürültü, ısı haritaları"],[111,"Kümeleme ve kayıt dışı kalma"],[126,"Self-join iyileştirmesi"],[132,"EUROCONTROL ve Python doğrulaması"],[149,"Elle doğrulama"]]}};
+let CH=VID.en.ch;const V=$("main-video"),mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+function setLang(l){CH=VID[l].ch;V.pause();V.poster=VID[l].poster;V.querySelector("source").src=VID[l].src;V.load();
+ $("chapters").innerHTML=CH.map(c=>`<button type="button" data-t="${c[0]}" role="listitem"><time>${mm(c[0])}</time>${E(c[1])}</button>`).join("");
+ [...$("chapters").children].forEach(b=>b.onclick=()=>{V.currentTime=+b.dataset.t;V.play()});
+ document.querySelectorAll("#langs button").forEach(b=>{b.classList.toggle("on",b.dataset.l==l);b.setAttribute("aria-pressed",b.dataset.l==l)})}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));setLang("en");
 V.addEventListener("timeupdate",()=>{let a=0;CH.forEach((c,i)=>{if(V.currentTime>=c[0])a=i});[...$("chapters").children].forEach((b,i)=>b.classList.toggle("on",i==a))});
 const T=$("teaser"),rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){T.controls=true}else{T.play().catch(()=>{T.controls=true})}
 if($("copy"))$("copy").onclick=()=>{navigator.clipboard.writeText($("sharetxt").textContent).then(()=>{$("copy").textContent="Kopyalandı"},()=>{$("copy").textContent="Metni seçip kopyalayabilirsiniz"})};

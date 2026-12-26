@@ -61,9 +61,14 @@ const st=[[D.cpa.filter(e=>e.thr=="H3_V245").length,"aday yakınlaşma (3 NM, 24
 $("stats").innerHTML=st.map(c=>`<div class="stat"><b>${c[0]}</b><span>${E(c[1])}</span></div>`).join("");
 $("notes").innerHTML="<table><tr><th>Not</th><th>Yapılan</th><th>Bölüm</th><th>Durum</th></tr>"+I.notes.map(r=>`<tr><td class="l">${E(r[0])}</td><td class="l">${E(r[1])}</td><td>${r[2]}</td><td class="st-${r[3]}">${r[3]}</td></tr>`).join("")+"</table>";
 $("sqlx").innerHTML=I.sql.map(q=>`<h4>${E(q[0])} <small style="font-weight:400;color:#5f6368">(${q[1]})</small></h4><pre class="code">${E(q[2])}</pre>`).join("");
-const CH=[[0,"Giriş"],[12,"Sistem"],[28,"Çalışan sistem"],[43,"158 aday yakınlaşma"],[66,"Örnek olay ve |=| operatörü"],[89,"QGIS, gürültü, ısı haritaları"],[111,"Kümeleme ve kayıt dışı kalma"],[126,"Self-join iyileştirmesi"],[132,"EUROCONTROL ve Python doğrulaması"],[149,"Elle doğrulama"]],V=$("main-video"),mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
-$("chapters").innerHTML=CH.map(c=>`<button type="button" data-t="${c[0]}" role="listitem"><time>${mm(c[0])}</time>${E(c[1])}</button>`).join("");
-[...$("chapters").children].forEach(b=>b.onclick=()=>{V.currentTime=+b.dataset.t;V.play()});
+const VID={en:{src:"media/hava-trafik-analizi-en.mp4",poster:"media/poster-en.jpg",ch:[[0,"Intro"],[11,"Solution"],[29,"Running system"],[44,"CPA: candidate events"],[56,"CPA: zoom on one event"],[67,"CPA: |=| operator"],[83,"QGIS maps"],[111,"Self-join speed-up"],[120,"Validation"],[153,"Closing"]]},
+ tr:{src:"media/hava-trafik-analizi.mp4",poster:"media/poster.jpg",ch:[[0,"Giriş"],[12,"Sistem"],[28,"Çalışan sistem"],[43,"158 aday yakınlaşma"],[66,"Örnek olay ve |=| operatörü"],[89,"QGIS, gürültü, ısı haritaları"],[111,"Kümeleme ve kayıt dışı kalma"],[126,"Self-join iyileştirmesi"],[132,"EUROCONTROL ve Python doğrulaması"],[149,"Elle doğrulama"]]}};
+let CH=VID.en.ch;const V=$("main-video"),mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+function setLang(l){CH=VID[l].ch;V.pause();V.poster=VID[l].poster;V.querySelector("source").src=VID[l].src;V.load();
+ $("chapters").innerHTML=CH.map(c=>`<button type="button" data-t="${c[0]}" role="listitem"><time>${mm(c[0])}</time>${E(c[1])}</button>`).join("");
+ [...$("chapters").children].forEach(b=>b.onclick=()=>{V.currentTime=+b.dataset.t;V.play()});
+ document.querySelectorAll("#langs button").forEach(b=>{b.classList.toggle("on",b.dataset.l==l);b.setAttribute("aria-pressed",b.dataset.l==l)})}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));setLang("en");
 V.addEventListener("timeupdate",()=>{let a=0;CH.forEach((c,i)=>{if(V.currentTime>=c[0])a=i});[...$("chapters").children].forEach((b,i)=>b.classList.toggle("on",i==a))});
 const T=$("teaser"),rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm){T.controls=true}else{T.play().catch(()=>{T.controls=true})}
 if($("copy"))$("copy").onclick=()=>{navigator.clipboard.writeText($("sharetxt").textContent).then(()=>{$("copy").textContent="Kopyalandı"},()=>{$("copy").textContent="Metni seçip kopyalayabilirsiniz"})};

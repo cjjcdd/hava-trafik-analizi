@@ -6,13 +6,16 @@ Positions are valueAtTimestamp() on the continuous trajectories. No identifiers 
 Usage: r2_animation.py [start_hour end_hour]   (local hours counted from 27 June 00:00; default 3 27, i.e. the
 whole sample: it covers 00-24 h UTC = 27 June 03:00 to 28 June 03:00 Istanbul time)
 """
-import sys
+import os, sys
 from r2_common import *
 from matplotlib.animation import FFMpegWriter
 from matplotlib.collections import LineCollection
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
 STEP, TAIL, FPS = 30, 8, 30
+
+
+EN = os.environ.get("FIG_LANG") == "en"   # FIG_LANG=en: English labels, output in figures/r2/en/
 
 
 def main():
@@ -48,8 +51,8 @@ def main():
                     bbox=dict(fc="white", ec="0.7", alpha=0.9), zorder=10)
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=ax.inset_axes([0.955, 0.12, 0.012, 0.35]),
                       ticks=[600, 1500, 3000, 6000])
-    cb.ax.yaxis.set_ticks_position("left"); cb.ax.tick_params(labelsize=8); cb.ax.set_title("İrtifa (m)", fontsize=8)
-    out = FIG / ("trafik_animasyonu_2022-06-27.mp4" if (h0, h1) == (3, 27) else f"trafik_animasyonu_{h0:02d}-{h1:02d}.mp4")
+    cb.ax.yaxis.set_ticks_position("left"); cb.ax.tick_params(labelsize=8); cb.ax.set_title("Altitude (m)" if EN else "İrtifa (m)", fontsize=8)
+    out = FIG / "en" / f"traffic_animation_{h0:02d}-{h1:02d}.mp4" if EN else FIG / ("trafik_animasyonu_2022-06-27.mp4" if (h0, h1) == (3, 27) else f"trafik_animasyonu_{h0:02d}-{h1:02d}.mp4")
     writer = FFMpegWriter(fps=FPS, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "23", "-preset", "veryfast",
                                                                 "-threads", "4"])
     hist = d.set_index(["flightid", "k"])[["x", "y"]]
@@ -67,7 +70,7 @@ def main():
                     segs.append(pts if len(pts) > 1 else pts * 2)
                 tails.set_segments(segs); tails.set_array(g.z.fillna(0).to_numpy(float))
             t = start + pd.Timedelta(seconds=k * STEP)
-            clock.set_text(f"{t:%d.%m.%Y  %H:%M}\n{0 if g is None else len(g):3d} uçak")
+            clock.set_text(f"{t:%Y-%m-%d  %H:%M}\n{0 if g is None else len(g):3d} aircraft" if EN else f"{t:%d.%m.%Y  %H:%M}\n{0 if g is None else len(g):3d} uçak")
             writer.grab_frame()
             if k % 480 == 0:
                 print("frame", k, "/", nframes, flush=True)

@@ -92,7 +92,7 @@ def basemap(ax, attribution=True):
     ax.set_aspect("equal")
     try:
         ctx.add_basemap(ax, crs=CRS, source=ctx.providers.Esri.WorldGrayCanvas,
-                        attribution="Altlık: Esri World Gray Canvas" if attribution else False, attribution_size=5)
+                        attribution=("Basemap: Esri World Gray Canvas" if os.environ.get("FIG_LANG") == "en" else "Altlık: Esri World Gray Canvas") if attribution else False, attribution_size=5)
     except Exception as exc:  # figures must not silently lose their basemap
         print("WARNING basemap failed:", exc)
     ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")

@@ -11,7 +11,9 @@ from pathlib import Path
 import r2_cpa_figs as _F
 _F.THR = os.environ.get("CPA_THR", "H3_V245")   # H3_V245 (158 events) or H5_V245 (338 events)
 
-OUT = Path(__file__).resolve().parents[2] / "docs" / "demo" / "events"
+EN = os.environ.get("FIG_LANG") == "en"      # FIG_LANG=en: English labels, output in figures/r2/en/events
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "figures" / "r2" / "en" / "events" if EN else ROOT / "docs" / "demo" / "events"
 
 
 def one(r, ev, s, ext, bg):
@@ -30,7 +32,7 @@ def one(r, ev, s, ext, bg):
     for p, c in (("a", BLUE), ("b", ORANGE)):
         k = d[(d.rel % 60 == 0) & d[p + "X"].notna()]
         ia.plot(k[p + "X"], k[p + "Y"], "o", ms=3.5, color=c)
-    ia.plot([r.pax, r.pbx], [r.pay, r.pby], color="#d93025", lw=2.8, label=f"CPA {tr(r.h)} m, dz {tr(r.dz)} m")
+    ia.plot([r.pax, r.pbx], [r.pay, r.pby], color="#d93025", lw=2.8, label=(f"CPA {r.h:,.0f} m, dz {r.dz:,.0f} m" if EN else f"CPA {tr(r.h)} m, dz {tr(r.dz)} m"))
     ia.plot([r.pax], [r.pay], "o", color=BLUE, mfc="white", ms=6, zorder=6); ia.plot([r.pbx], [r.pby], "o", color=ORANGE, mfc="white", ms=6, zorder=6)
     xs = pd.concat([d.aX, d.bX]).dropna(); ys = pd.concat([d.aY, d.bY]).dropna()
     half = max(5e3, (max(xs.max() - xs.min(), ys.max() - ys.min())) / 2 * 0.62)
@@ -38,10 +40,10 @@ def one(r, ev, s, ext, bg):
     for sp in ia.spines.values(): sp.set_edgecolor("k"); sp.set_linewidth(1)
     ia.legend(loc="lower left", fontsize=6.5, framealpha=0.92)
     ax.indicate_inset_zoom(ia, edgecolor="k")
-    ax.text(0.02, 0.97, f"Olay {int(r.id)} · {r.t}", transform=ax.transAxes, va="top", fontsize=8,
+    ax.text(0.02, 0.97, f"{'Event' if EN else 'Olay'} {int(r.id)} · {r.t}", transform=ax.transAxes, va="top", fontsize=8,
             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#dadce0"))
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"e{int(r.id)}.jpg", format="jpg", dpi=100, bbox_inches="tight", pil_kwargs={"quality": 78, "optimize": True})
+    fig.savefig(OUT / f"e{int(r.id)}.jpg", format="jpg", dpi=int(os.environ.get("EV_DPI", 150 if EN else 100)), bbox_inches="tight", pil_kwargs={"quality": 78, "optimize": True})
     plt.close(fig)
 
 
